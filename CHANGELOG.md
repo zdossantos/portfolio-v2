@@ -1,5 +1,12 @@
 # portfolio-v2
 
+## [2.1.1](https://github.com/zdossantos/portfolio-v2/compare/v2.1.0...v2.1.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* stabiliser les maquettes mobile et PC et restaurer le Memoji ([#73](https://github.com/zdossantos/portfolio-v2/issues/73)) ([94b2c6a](https://github.com/zdossantos/portfolio-v2/commit/94b2c6acf1c14ef8b0e3340216701e55a9571632))
+
 ## [2.1.0](https://github.com/zdossantos/portfolio-v2/compare/v2.0.0...v2.1.0) (2026-12-15)
 
 
