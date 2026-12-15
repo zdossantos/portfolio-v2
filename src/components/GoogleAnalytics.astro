@@ -20,14 +20,6 @@ const GA_ID = siteEnv.googleAnalyticsId;
 
       gtag("js", new Date());
       gtag("config", GA_ID);
-
-      document.addEventListener("astro:page-load", () => {
-        gtag("config", GA_ID, {
-          page_path: window.location.pathname,
-          page_location: window.location.href,
-          page_title: document.title,
-        });
-      });
     </script>
   </>
 )}

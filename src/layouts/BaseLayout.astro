@@ -1,39 +1,61 @@
 ---
-import '../styles/global.css';
-import { ThemeProvider } from '../components/ThemeProvider';
-import { Dock } from '../components/features/dock/Dock';
-import { TooltipProvider } from '../components/ui/tooltip';
-import SeoHead from '../components/SeoHead.astro';
-
+import "../styles/portfolio.css";
+import SocialLinks from "../components/SocialLinks.astro";
+import SeoHead from "../components/SeoHead.astro";
+import { siteMetadata as meta } from "../config/site";
+import type { Project } from "../config/projects";
 interface Props {
-  title?: string;
-  description?: string;
-  canonical?: string;
-  ogImage?: string;
-  ogImageAlt?: string;
+  project?: Project;
 }
-
-const { title, description, canonical, ogImage, ogImageAlt } = Astro.props;
+const { project } = Astro.props;
+const home = project ? "/" : "";
 ---
 
 <html lang="fr">
-<head>
-    <SeoHead
-      title={title}
-      description={description}
-      canonical={canonical}
-      ogImage={ogImage}
-      ogImageAlt={ogImageAlt}
-    />
-</head>
-<body class="flex flex-col min-h-screen bg-background text-foreground">
-<main class="flex-1 pb-16">
-    <ThemeProvider client:load>
-        <TooltipProvider>
-            <slot />
-        </TooltipProvider>
-    </ThemeProvider>
-</main>
-<Dock client:load />
-</body>
+  <head>
+    <style is:global>
+      html,
+      body {
+        overflow-x: clip;
+      }
+    </style>
+    <SeoHead project={project} />
+  </head>
+  <body id="top">
+    <a href="#main" class="skip">
+      Aller au contenu
+    </a>
+    <header>
+      <a class="brand" href="/" aria-label="zds – Zacharie Dos Santos – Accueil">
+        zds
+      </a>
+      <nav aria-label="Navigation principale">
+        <a href={home + "#projects"}>Projets</a>
+        <a href={home + "#stack"}>Compétences</a>
+      </nav>
+      <a href={home + "#freelance"}>Contact</a>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <SocialLinks />
+    <footer id="freelance">
+      <h2>Parlons de <em>votre projet</em></h2>
+      <p>Freelance à Dijon & à distance</p>
+      <a href={"mailto:" + meta.email}>{meta.email}</a>
+      <a class="top-link" href="#top" aria-label="Retour en haut">↑</a>
+      <div class="bottom">
+        © {new Date().getFullYear()} Zacharie Dos Santos
+        <a href={meta.socialLinks.malt} target="_blank" rel="noopener">
+          Voir mon profil Malt
+        </a>
+        <a href={meta.socialLinks.github} target="_blank" rel="noopener">
+          GitHub
+        </a>
+        <a href={meta.socialLinks.linkedin} target="_blank" rel="noopener">
+          LinkedIn
+        </a>
+      </div>
+    </footer>
+  </body>
 </html>

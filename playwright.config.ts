@@ -21,11 +21,12 @@ export default defineConfig({
       name: "mobile-chrome",
       use: { ...devices["Pixel 5"] },
     },
+    { name: "iphone", use: { ...devices["iPhone 13"] } },
   ],
   webServer: {
     command: "pnpm preview --port 4321",
     port: 4321,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
     timeout: 120_000,
   },
 });

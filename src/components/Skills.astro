@@ -1,0 +1,164 @@
+---
+import { siLaravel, siVuedotjs, siTypescript, siReact, siAstro, siSymfony,
+  siSwift, siKotlin, siJetpackcompose, siStripe } from "simple-icons";
+import { projects, previewImage, previewSet } from "../config/projects";
+
+const groups = {
+  "Web": ["Laravel", "Vue.js", "TypeScript", "React", "Astro", "Symfony"],
+  "Mobile": ["SwiftUI", "Kotlin Multiplatform", "Jetpack Compose"],
+  "Intégrations": ["Stripe", "WebSocket", "TanStack Router", "PDF.js"],
+  "Vibe coding": ["Vibe coding"],
+};
+const icons: Record<string, typeof siLaravel | string> = {
+  Laravel: siLaravel, "Vue.js": siVuedotjs, TypeScript: siTypescript, React: siReact,
+  Astro: siAstro, Symfony: siSymfony, SwiftUI: siSwift, "Kotlin Multiplatform": siKotlin,
+  "Jetpack Compose": siJetpackcompose, Stripe: siStripe, WebSocket: "↔",
+  "TanStack Router": "⑂", "PDF.js": "▤",
+};
+const skills = Object.values(groups).flat();
+const entries = projects.map(p => ({
+  ...p,
+  usages: {...p.examples, ...(p.vibeCoding ? {"Vibe coding": p.description} : {})},
+}));
+const matches = (tech: string) => entries.filter(p => Object.hasOwn(p.usages, tech));
+---
+<section id="stack" aria-labelledby="stack-heading">
+  <h2 id="stack-heading">Compétences</h2>
+  <noscript>
+    {skills.map((tech) =>
+      <div><h3>{tech}</h3>{matches(tech).map(p => <a href={`/projets/${p.slug}/`}>{p.title} ↗</a>)}</div>
+    )}
+  </noscript>
+  <div class="workbench" hidden>
+    <div class="families" role="group" aria-label="Familles de compétences">
+      {Object.keys(groups).map(group => (
+        <button type="button" data-family={group} aria-pressed="false" aria-controls="technologies examples">{group}</button>
+      ))}
+    </div>
+    <div id="technologies" role="group" aria-label="Technologies">
+      {Object.entries(groups).map(([group, list]) => list.length > 1 && list.map(tech => {
+        const icon = icons[tech];
+        return (
+          <button type="button" data-group={group} value={tech} aria-pressed="false" aria-controls="examples">
+            {typeof icon === "string" ? <b aria-hidden="true">{icon}</b> :
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill={icon.hex === "000000" ? "white" : "#" + icon.hex}>
+                <path d={icon.path} />
+              </svg>}
+            {tech === "Kotlin Multiplatform" ? "Kotlin" : tech}
+          </button>
+        );
+      }))}
+    </div>
+    <div id="examples">
+      <div class="matches" role="group" aria-label="Choisir un aperçu">
+        {entries.map(p => (
+          <button type="button" aria-pressed="false" aria-controls="preview"
+            data-slug={p.slug} data-preview={previewImage(p)} data-srcset={previewSet(p)} data-examples={JSON.stringify(p.usages)}>
+            <img src={`/images/optimized/${p.slug}-thumb.webp`} alt="" loading="lazy" decoding="async" fetchpriority="low" />
+            {p.title}
+          </button>
+        ))}
+      </div>
+      <div class="example" id="preview">
+        <div class="sample" aria-hidden="true"></div>
+        <div class="caption">
+          <div aria-live="polite" aria-atomic="true">
+            <span></span>
+            <h3></h3>
+            <p></p>
+          </div>
+          <a>Voir le projet <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  const bench = document.querySelector<HTMLElement>(".workbench")!;
+  const preview = bench.querySelector<HTMLElement>(".example")!;
+  const families = bench.querySelectorAll<HTMLButtonElement>("[data-family]");
+  const panel = bench.querySelector<HTMLElement>("#technologies")!;
+  const technologies = Array.from(panel.querySelectorAll("button"));
+  const lastSkill = new Map<string, string>();
+  let skill: string;
+  const matches = bench.querySelector<HTMLElement>(".matches")!;
+  const items = Array.from(bench.querySelectorAll<HTMLButtonElement>(".matches button"), button => ({
+    button, examples: JSON.parse(button.dataset.examples!) as Record<string, string>
+  }));
+  const saved = history.state?.preview;
+  let current = items.find(item => item.button.dataset.slug === saved?.slug) ?? items[0];
+
+  const sample = preview.querySelector(".sample")!;
+  let nearby = false;
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    nearby = true;
+    observer.disconnect();
+    showImage(current);
+  }, { rootMargin: "480px 0px" });
+  observer.observe(bench.closest("#stack")!);
+
+  function showImage(item: typeof items[number]) {
+    const slug = item.button.dataset.slug!;
+    let image = sample.querySelector<HTMLImageElement>(`[data-project="${slug}"]`);
+    if (!image) {
+      sample.querySelector("img:not(.lit)")?.remove();
+      image = new Image();
+      image.alt = "";
+      image.dataset.project = slug;
+      image.decoding = "async";
+      image.loading = "lazy";
+      image.fetchPriority = "low";
+      image.sizes = "auto, 36vw";
+      image.srcset = item.button.dataset.srcset!;
+      image.src = item.button.dataset.preview!;
+      sample.append(image);
+    }
+    sample.querySelectorAll("img").forEach(img => img.classList.toggle("lit", img === image));
+  }
+
+  function show(item: typeof items[number]) {
+    current = item;
+    const slug = item.button.dataset.slug!;
+    const title = item.button.textContent!.trim();
+    items.forEach(entry => entry.button.setAttribute("aria-pressed", String(entry === item)));
+    bench.dataset.slug = slug;
+    if (!bench.hidden)
+      history.replaceState({ ...history.state, preview: { skill, slug } }, "");
+    if (nearby) showImage(item);
+    preview.querySelector(".caption span")!.textContent = skill;
+    preview.querySelector("h3")!.textContent = title;
+    preview.querySelector("p")!.textContent = item.examples[skill];
+    const link = preview.querySelector("a")!;
+    link.href = `/projets/${slug}/`;
+    link.setAttribute("aria-label", "Voir le projet " + title);
+  }
+
+  function select(tech: string) {
+    skill = tech;
+    technologies.forEach(button => button.setAttribute("aria-pressed", String(button.value === skill)));
+    const visible = items.filter(item => item.examples[skill]);
+    items.forEach(item => item.button.hidden = !visible.includes(item));
+    matches.hidden = visible.length < 2;
+    show(visible.includes(current) ? current : visible[0]);
+  }
+  function activate(family: HTMLButtonElement) {
+    const group = family.dataset.family!;
+    families.forEach(button => button.setAttribute("aria-pressed", String(button === family)));
+    technologies.forEach(button => button.hidden = button.dataset.group !== group);
+    const first = technologies.find(button => !button.hidden);
+    panel.hidden = !first;
+    select(lastSkill.get(group) ?? first?.value ?? group);
+  }
+  families.forEach(button => button.onclick = () => activate(button));
+  technologies.forEach(button => button.onclick = () => {
+    lastSkill.set(button.dataset.group!, button.value);
+    select(button.value);
+  });
+  items.forEach(item => item.button.onclick = () => show(item));
+  const restored = technologies.find(button => button.value === saved?.skill);
+  if (restored) lastSkill.set(restored.dataset.group!, restored.value);
+  const family = restored?.dataset.group ?? saved?.skill;
+  activate(Array.from(families).find(button => button.dataset.family === family) ?? families[0]);
+  bench.hidden = false;
+</script>

@@ -1,0 +1,61 @@
+---
+import Viewer from "../../components/Viewer.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ProjectPhoto from "../../components/ProjectPhoto.astro";
+import Cover from "../../components/Cover.astro";
+import { projects, previewImage } from "../../config/projects";
+export function getStaticPaths() {
+  return projects.map((project, index) => ({
+    params: { slug: project.slug },
+    props: { project, index },
+  }));
+}
+const { project: p, index } = Astro.props;
+const next = projects[(index + 1) % projects.length];
+---
+
+<BaseLayout project={p}>
+  <article class="detail">
+    <a href="/#projects">Tous les projets</a>
+    <div class="story">
+      <div>
+        <h1>{p.title}</h1>
+        {p.vibeCoding && <small class="vibe">Vibe coding</small>}
+        <p>
+          <strong>{p.description}</strong>
+        </p>
+        <p>{p.detail}</p>
+        <p>
+          {p.category} avec {Object.keys(p.examples).join(", ")}
+        </p>
+        {p.siteUrl && (
+          <a class="action" href={p.siteUrl}>
+            Voir le site
+          </a>
+        )}
+        {p.githubUrl && (
+          <a class="code" href={p.githubUrl} target="_blank" rel="noopener">
+            Code sur GitHub
+          </a>
+        )}
+      </div>
+      <Viewer project={p}>
+        {index < 3 ? (
+          <Cover project={p} detail />
+        ) : (
+          <div class="artwork" style={`view-transition-name:art-${p.slug}`}>
+            <ProjectPhoto project={p} priority />
+          </div>
+        )}
+      </Viewer>
+    </div>
+    <a class="next-project" href={"/projets/" + next.slug + "/"}>
+      <div>
+        <span>Projet suivant</span>
+        <strong>{next.title}</strong>
+      </div>
+      <img src={previewImage(next, true)} loading="lazy" fetchpriority="low" decoding="async" alt="" />
+      <span aria-hidden="true">→</span>
+    </a>
+  </article>
+</BaseLayout>

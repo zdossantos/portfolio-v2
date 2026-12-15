@@ -14,8 +14,8 @@ env:
   NODE_VERSION: '22'
 
 jobs:
-  install:
-    name: Install dependencies
+  build:
+    name: Build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -30,15 +30,23 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile
 
-      - name: Cache node_modules
-        uses: actions/cache/save@v4
-        with:
-          path: node_modules
-          key: node_modules-${{ github.sha }}
+      - name: TypeScript check
+        run: pnpm check
 
-  typecheck:
-    name: TypeScript check
-    needs: install
+      - run: pnpm build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: dist/
+          retention-days: 1
+
+  e2e:
+    name: E2E Tests – ${{ matrix.project }}
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [chromium, mobile-chrome, iphone]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -50,34 +58,30 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
 
-      - name: Restore node_modules
-        uses: actions/cache/restore@v4
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - uses: actions/download-artifact@v4
         with:
-          path: node_modules
-          key: node_modules-${{ github.sha }}
+          name: site
+          path: dist
 
-      - name: Typecheck
-        run: pnpm astro check
-
-  build:
-    name: Build
-    needs: install
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: pnpm/action-setup@v4
-
-      - uses: actions/setup-node@v4
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
         with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: pnpm
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ matrix.project }}-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
 
-      - name: Restore node_modules
-        uses: actions/cache/restore@v4
+      - name: Install Playwright browsers
+        run: pnpm exec playwright install --with-deps ${{ matrix.project == 'iphone' && 'webkit' || 'chromium' }}
+
+      - name: Run Playwright tests
+        run: pnpm exec playwright test --project=${{ matrix.project }}
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v7
         with:
-          path: node_modules
-          key: node_modules-${{ github.sha }}
-
-      - name: Build
-        run: pnpm build
+          name: playwright-report-${{ matrix.project }}
+          path: playwright-report/
+          retention-days: 7

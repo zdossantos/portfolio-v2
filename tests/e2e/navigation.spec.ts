@@ -1,17 +1,17 @@
 import { test, expect } from "@playwright/test";
 
-test.describe("Navigation – Dock", () => {
+test.describe("Navigation – En-tête", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/");
     await page.waitForLoadState("networkidle");
   });
 
-  test("le Dock est visible en bas de page", async ({ page }) => {
-    const dock = page.locator("[class*='fixed bottom']").first();
-    await expect(dock).toBeVisible();
+  test("la navigation principale est visible", async ({ page }) => {
+    const navigation = page.getByRole("navigation");
+    await expect(navigation).toBeVisible();
   });
 
-  test("le lien interne #freelance dans le Hero fonctionne", async ({
+  test("le lien interne #freelance dans la navigation fonctionne", async ({
     page,
   }) => {
     const freelanceLink = page.locator('a[href="#freelance"]').first();
@@ -50,15 +50,13 @@ test.describe("Liens externes – présence et attributs", () => {
   test("le lien Malt est présent avec target=_blank et rel=noopener", async ({
     page,
   }) => {
-    const maltLink = page
-      .locator('a[href*="malt.com"]')
-      .first();
+    const maltLink = page.locator('a[href*="malt.com"]').first();
     await expect(maltLink).toBeVisible();
     await expect(maltLink).toHaveAttribute("target", "_blank");
     await expect(maltLink).toHaveAttribute("rel", /noopener/);
   });
 
-  test("le lien GitHub (dock) est présent avec target=_blank et rel=noopener", async ({
+  test("le lien GitHub (navigation) est présent avec target=_blank et rel=noopener", async ({
     page,
   }) => {
     const ghLink = page.locator('a[href*="github.com/zdossantos"]').first();
@@ -67,7 +65,9 @@ test.describe("Liens externes – présence et attributs", () => {
     await expect(ghLink).toHaveAttribute("rel", /noopener/);
   });
 
-  test("le lien LinkedIn est présent avec target=_blank et rel=noopener", async ({ page }) => {
+  test("le lien LinkedIn est présent avec target=_blank et rel=noopener", async ({
+    page,
+  }) => {
     const liLink = page.locator('a[href*="linkedin.com"]').first();
     await expect(liLink).toBeVisible();
     await expect(liLink).toHaveAttribute("target", "_blank");
