@@ -4,7 +4,15 @@ on:
   pull_request:
     branches: [main, develop]
   push:
-    branches: [main, develop]
+    branches: [develop]
+  workflow_call:
+    inputs:
+      revision:
+        required: true
+        type: string
+
+permissions:
+  contents: read
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -19,6 +27,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.revision || github.sha }}
+          persist-credentials: false
 
       - uses: pnpm/action-setup@v4
 
@@ -34,6 +45,8 @@ jobs:
         run: pnpm check
 
       - run: pnpm build
+        env:
+          PUBLIC_GA_ID: ${{ inputs.revision && vars.PUBLIC_GA_ID || '' }}
       - uses: actions/upload-artifact@v7
         with:
           name: site
@@ -50,6 +63,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.revision || github.sha }}
+          persist-credentials: false
 
       - uses: pnpm/action-setup@v4
 

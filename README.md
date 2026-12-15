@@ -30,3 +30,13 @@ Après modification des captures, lancer `node scripts/images.mjs` pour régén�
 ## Contact
 
 Pour toute question ou collaboration, vous pouvez me contacter à [zacharie21000@gmail.com](mailto:zacharie21000@gmail.com).
+
+## Versions et déploiement
+
+Les PR vers `main` passent les contrôles Astro et Playwright. Utiliser les Conventional Commits pour les changements destinés à une version, par exemple `feat: ajouter un projet` ou `fix: corriger la galerie`.
+
+Sur `main`, Release Please ouvre ou actualise la PR de version. Sa fusion crée le tag et la release GitHub. Le workflow compile la révision de la release, teste le même dossier `dist` sur les trois profils Playwright, puis publie les fichiers modifiés à la racine de `production-static`. Cette branche publique doit contenir uniquement les fichiers du site. Si le contenu est identique, la version en ligne reste en place.
+
+Coolify suit `production-static` en mode statique, avec Nginx et la racine `/`. Contrôler la fin du déploiement dans Coolify et le domaine public. En cas de problème, intervenir uniquement sur l’application Portfolio.
+
+La variable GitHub Actions `PUBLIC_GA_ID` fournit l’identifiant public de mesure en production. Release Please utilise le jeton du dépôt par défaut, ou `RELEASE_PLEASE_TOKEN` si configuré.
