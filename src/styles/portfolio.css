@@ -62,7 +62,7 @@ a:active,
 button:active {
   opacity: 0.72;
 }
-header > a:last-child,
+header > a:last-of-type,
 footer > a,
 .code,
 .detail > a {
@@ -70,17 +70,30 @@ footer > a,
 }
 
 :root {
-  --color-paper: oklch(13% 0.009 265);
-  --color-paper-2: oklch(18% 0.012 265);
-  --color-paper-3: oklch(25% 0.015 265);
-  --color-ink: oklch(97% 0.004 265);
-  --color-muted: oklch(76% 0.014 265);
-  --color-accent: oklch(80% 0.105 246);
-  --color-rule-2: oklch(33% 0.015 265);
-  --dots: oklch(79% 0.025 260 / 0.26);
-  --dock: oklch(21% 0.012 265 / 0.94);
+  color-scheme: light dark;
+  --color-paper: light-dark(#fafaff, oklch(13% 0.009 265));
+  --color-paper-2: light-dark(#eff1fa, oklch(18% 0.012 265));
+  --color-paper-3: light-dark(#dce3f6, oklch(25% 0.015 265));
+  --color-ink: light-dark(#14172e, oklch(97% 0.004 265));
+  --color-muted: light-dark(#4c5168, oklch(76% 0.014 265));
+  --color-accent: light-dark(#274bb6, oklch(80% 0.105 246));
+  --color-rule-2: light-dark(#c5cbe0, oklch(33% 0.015 265));
+  --dots: light-dark(#495fa633, oklch(79% 0.025 260 / 0.26));
+  --dock: light-dark(#fffffff0, oklch(21% 0.012 265 / 0.94));
   --display-weight: 500;
+  --spill-opacity: 1;
+  --sky-filter: none;
 }
+@media (prefers-color-scheme: light) {
+  html:not([data-theme]) { --spill-opacity: .42; --sky-filter: brightness(.76) saturate(1.3); }
+}
+html[data-theme="light"] {
+  color-scheme: light;
+  --spill-opacity: .42;
+  --sky-filter: brightness(.76) saturate(1.3);
+}
+
+html[data-theme="dark"] { color-scheme: dark; }
 
 .hero {
   text-align: center;
@@ -94,10 +107,11 @@ footer > a,
   left: calc(50% - 50vw);
   inset-block: -90px -24px;
   pointer-events: none;
-  background: radial-gradient(ellipse 72% 38% at 38% 62%, #111836, transparent);
+  background: radial-gradient(ellipse 72% 38% at 38% 62%, light-dark(#dee6ff, #111836), transparent);
   overflow: clip;
 }
 .horizon canvas {
+  filter: var(--sky-filter);
   mask-image: linear-gradient(transparent, black 16% 84%, transparent);
   width: 100%;
   height: 100%;
@@ -479,7 +493,7 @@ footer {
     font-size: 18px;
   }
 }
-@media (max-width: 370px) {
+@media (max-width: 390px) {
   header,
   nav {
     gap: var(--space-xs);
@@ -539,8 +553,9 @@ footer {
   border: 0;
   border-radius: 22px;
   overflow: hidden;
-  background: #17171b;
-  box-shadow: 0 18px 38px #0006;
+  color: var(--color-ink);
+  background: light-dark(white, #17171b);
+  box-shadow: 0 18px 38px light-dark(#19224b30, #0006);
   user-select: none;
   -webkit-user-drag: none;
 }
@@ -600,8 +615,8 @@ footer {
   view-transition-name: var(--art);
 }
 .catalog:not(.list) .current a:hover {
-  color: white;
-  background: #24242b;
+  color: light-dark(#283d9c, white);
+  background: light-dark(#f3f5ff, #24242b);
 }
 .catalog:not(.list) .featured a {
   rotate: x var(--rx, 0deg);
@@ -766,7 +781,7 @@ footer {
   transform: translateY(-5px);
 }
 .filmstrip button[aria-pressed="true"] img {
-  outline: 2px solid white;
+  outline: 2px solid var(--color-ink);
   outline-offset: 2px;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -814,11 +829,11 @@ footer {
   white-space: nowrap;
   background: linear-gradient(
     110deg,
-    #f8f6ff 10%,
-    #a7c7ff 39%,
-    #fdfaff 49%,
-    #e0beff 59%,
-    #fff 85%
+    light-dark(#161636, #f8f6ff) 10%,
+    light-dark(#3452ac, #a7c7ff) 39%,
+    light-dark(#191635, #fdfaff) 49%,
+    light-dark(#683591, #e0beff) 59%,
+    light-dark(#13142e, #fff) 85%
   );
   background-size: 180% 100%;
   background-position: 50% center;
@@ -837,7 +852,7 @@ footer {
   }
 }
 .hero .role {
-  color: #dae2ff;
+  color: light-dark(#363856, #dae2ff);
 }
 .collection {
   isolation: isolate;
@@ -872,7 +887,7 @@ footer {
     );
 }
 .spill .lit {
-  opacity: 1;
+  opacity: var(--spill-opacity);
 }
 .spill [data-project="guide-wakfu"] {
   --upper: #057c7d;
@@ -947,7 +962,7 @@ footer::after {
   height: 120%;
   top: clamp(68px, 9vw, 150px);
   border-radius: 50% 50% 0 0;
-  background: linear-gradient(#1b102d, var(--color-paper) 46%);
+  background: linear-gradient(light-dark(#ebe6ff, #1b102d), var(--color-paper) 46%);
   box-shadow: 0 -1px 2px #ffd4be, 0 -8px 36px #fc724c80;
 }
 footer h2 {
@@ -965,8 +980,8 @@ footer p {
 }
 footer > a[href^="mailto"] {
   display: inline-block;
-  background: white;
-  color: #0b0c13;
+  background: var(--color-ink);
+  color: var(--color-paper);
   padding: 12px 24px;
   border-radius: 50px;
   border: 0;
@@ -981,7 +996,7 @@ footer > a[href^="mailto"]:hover {
   place-items: center;
   width: 45px;
   height: 45px;
-  border: 1px solid #fff4;
+  border: var(--line);
   border-radius: 50%;
   margin: 36px auto 0;
 }
@@ -1018,7 +1033,7 @@ footer > a[href^="mailto"]:hover {
   border-radius: 24px;
   position: relative;
   overflow: hidden;
-  background: linear-gradient(110deg, #161725, #242449);
+  background: linear-gradient(110deg, light-dark(#eef1ff, #161725), light-dark(#dedbff, #242449));
 }
 .next-project div {
   flex: 1;
@@ -1033,7 +1048,7 @@ footer > a[href^="mailto"]:hover {
 }
 .next-project div span {
   font-size: clamp(13px, 1.2vw, 18px);
-  color: #bfbbdf;
+  color: light-dark(#4a4666, #bfbbdf);
 }
 .next-project img {
   width: 29%;
@@ -1099,15 +1114,15 @@ footer > a[href^="mailto"]:hover {
 #projects::before {
   background:
     radial-gradient(circle, var(--dots) 0.9px, transparent 1.2px) center / 20px 20px,
-    radial-gradient(ellipse 66% 42% at 10% 27%, #32367070, transparent),
-    radial-gradient(ellipse 55% 40% at 96% 32%, #803e693d, transparent);
+    radial-gradient(ellipse 66% 42% at 10% 27%, light-dark(#b5caff60, #32367070), transparent),
+    radial-gradient(ellipse 55% 40% at 96% 32%, light-dark(#ffc7ea66, #803e693d), transparent);
 }
 #stack::before {
-  --grid: #aac3ff14;
+  --grid: light-dark(#6674b41c, #aac3ff14);
   background:
     linear-gradient(var(--grid) 1px, transparent 1px) center / 40px 40px,
     linear-gradient(90deg, var(--grid) 1px, transparent 1px) center / 40px 40px,
-    radial-gradient(ellipse 58% 58% at 0% 40%, #183f6d55, transparent);
+    radial-gradient(ellipse 58% 58% at 0% 40%, light-dark(#a3ccff44, #183f6d55), transparent);
 }
 #stack {
   isolation: isolate;
@@ -1175,7 +1190,7 @@ footer > a[href^="mailto"]:hover {
   padding: 0;
   background: none;
   border-radius: 0;
-  color: #aaabb6;
+  color: light-dark(#40445a, #aaabb6);
   font-size: clamp(15px, 1.28vw, 21px);
   transition: color 0.2s, background-color 0.2s;
 }
@@ -1187,7 +1202,7 @@ footer > a[href^="mailto"]:hover {
   position: absolute;
   inset: auto 0 0;
   height: 2px;
-  background: var(--glow);
+  background: light-dark(var(--color-accent), var(--glow));
   transform: scaleX(0);
   transition: transform 0.25s, background-color 0.4s;
 }
@@ -1216,10 +1231,27 @@ footer > a[href^="mailto"]:hover {
   text-align: center;
 }
 #technologies button[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--light) 23%, #0c0d13);
+  position: relative;
+  font-weight: 600;
+  background: light-dark(white, color-mix(in srgb, var(--light) 23%, #0c0d13));
+  box-shadow: inset 0 0 0 2px light-dark(#4545bb, var(--light));
+}
+#technologies button[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 5px;
+  height: 9px;
+  border: solid light-dark(#4545bb, white);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+@media (min-width: 961px) {
+  #technologies button[aria-pressed="true"]::after { top: calc(50% - 6px); }
 }
 #stack :is(.families, #technologies) button:is(:hover, [aria-pressed="true"]) {
-  color: white;
+  color: var(--color-ink);
 }
 @media (min-width: 961px) {
   #stack {
@@ -1292,7 +1324,7 @@ footer > a[href^="mailto"]:hover {
   font-size: clamp(14px, 1.1vw, 18px);
 }
 .matches button {
-  color: #b6b8c6;
+  color: light-dark(#414359, #b6b8c6);
   position: relative;
   padding: 0 0 10px;
   border-radius: 0;
@@ -1306,14 +1338,14 @@ footer > a[href^="mailto"]:hover {
   border-radius: 9px;
 }
 .matches button:is(:hover, [aria-pressed="true"]) {
-  color: white;
+  color: var(--color-ink);
 }
 .matches button::after {
   content: "";
   position: absolute;
   inset: auto 0 0;
   height: 2px;
-  background: linear-gradient(90deg, var(--light), var(--glow));
+  background: linear-gradient(90deg, var(--light), light-dark(var(--color-accent), var(--glow)));
   scale: 0 1;
   transition: scale 0.3s var(--ease-out);
 }
@@ -1329,7 +1361,9 @@ footer > a[href^="mailto"]:hover {
   min-height: clamp(320px, 29vw, 490px);
   overflow: hidden;
   border-radius: clamp(22px, 2.4vw, 40px);
-  background-color: var(--light);
+  --screen-shadow: 0 18px 32px light-dark(#28204738, #05051099);
+  color: light-dark(#15162e, white);
+  background-color: light-dark(color-mix(in srgb, var(--light) 52%, white), var(--light));
   transition: background-color 0.5s;
 }
 .example::before,
@@ -1341,18 +1375,18 @@ footer > a[href^="mailto"]:hover {
   z-index: -1;
 }
 .example::before {
-  background-color: var(--glow);
+  background-color: light-dark(color-mix(in srgb, var(--glow) 63%, white), var(--glow));
   transition: background-color 0.5s;
   mask-image: radial-gradient(ellipse 47% 102% at 78% 105%, black, transparent);
 }
 .example::after {
   background: linear-gradient(
     99deg,
-    #070911fa 0%,
-    #090a17cd 32%,
+    light-dark(#fffffffa, #070911fa) 0%,
+    light-dark(#ffffffd9, #090a17cd) 32%,
     transparent 78%
   );
-  border: 1px solid #ffffff24;
+  border: 1px solid light-dark(#26245e22, #ffffff24);
   border-radius: inherit;
 }
 .caption {
@@ -1362,7 +1396,7 @@ footer > a[href^="mailto"]:hover {
 }
 .caption div > span {
   font-size: 15px;
-  color: #e3defb;
+  color: light-dark(color-mix(in srgb, var(--light) 55%, #10112d), #e3defb);
   letter-spacing: 0.02em;
 }
 .caption h3 {
@@ -1373,7 +1407,7 @@ footer > a[href^="mailto"]:hover {
 }
 .caption p {
   max-width: 42ch;
-  color: #e4e3f0;
+  color: light-dark(#36384f, #e4e3f0);
   font-size: clamp(16px, 1.25vw, 22px);
 }
 .caption a {
@@ -1383,8 +1417,8 @@ footer > a[href^="mailto"]:hover {
   margin-top: 28px;
   padding: 10px 20px;
   border-radius: 30px;
-  color: #15151b;
-  background: white;
+  color: light-dark(white, #15151b);
+  background: light-dark(#17182f, white);
   font-size: 15px;
 }
 .caption a span {
@@ -1507,7 +1541,7 @@ footer > a[href^="mailto"]:hover {
     margin: 0;
   }
   .example[data-format="desktop"]::after {
-    background: linear-gradient(#080a16e6, transparent 96%);
+    background: linear-gradient(light-dark(#fffffffa, #080a16e6), transparent 96%);
   }
 }
 @media (max-width: 480px) {
