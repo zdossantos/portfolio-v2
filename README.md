@@ -1,53 +1,31 @@
 # Portfolio v2
 
-## Description
+Astro génère l’accueil et une page statique par projet. Les interactions utilisent TypeScript et les API du navigateur. Les styles sont en CSS et les logos des technologies viennent de Simple Icons.
 
-**Portfolio v2** est un projet personnel conçu pour présenter mes compétences et mes réalisations en tant que développeur web. Ce portfolio est construit avec des technologies modernes pour offrir une expérience utilisateur fluide et réactive.
+## Développement
 
-## Technologies utilisées
+Utiliser Node.js 22 et pnpm 9.15.9.
 
-- **Astro**: Un framework pour construire des sites web rapides et optimisés.
-- **React**: Une bibliothèque JavaScript pour créer des interfaces utilisateur dynamiques.
-- **Tailwind CSS**: Un framework CSS utilitaire pour un design rapide et personnalisé.
-- **TypeScript**: Un sur-ensemble de JavaScript qui ajoute des types statiques pour une meilleure robustesse du code.
-- **MagicUI**: Une bibliothèque de composants UI pour des éléments interactifs et esthétiques.
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+```
 
-## Installation
+Le site fonctionne avec les valeurs par défaut. Les variables publiques facultatives sont `PUBLIC_SITE_URL`, `PUBLIC_GA_ID` et `PUBLIC_GOOGLE_SITE_VERIFICATION`. Pour changer le domaine des pages et du sitemap, exporter `PUBLIC_SITE_URL` avant la compilation.
 
-Pour cloner et exécuter ce projet, suivez ces étapes :
+## Vérification
 
-1. **Clonez le dépôt** :
-   ```bash
-   git clone https://github.com/zdossantos/portfolio-v2.git
-   ```
+```sh
+pnpm check
+pnpm exec playwright install chromium
+pnpm test:e2e
+```
 
-2. **Accédez au répertoire du projet** :
-   ```bash
-   cd portfolio-v2
-   ```
+Les tests compilent le site puis lancent Playwright sur Chromium aux formats ordinateur et mobile. Pour examiner le résultat manuellement, lancer `pnpm build` puis `pnpm preview`.
 
-3. **Installez les dépendances** :
-   ```bash
-   pnpm install
-   ```
+## Images
 
-4. **Démarrez le serveur de développement** :
-   ```bash
-   pnpm dev
-   ```
-
-5. **Ouvrez votre navigateur** et accédez à `http://localhost:4321` pour voir votre portfolio en action.
-
-6. **Configurez les variables d'environnement publiques** :
-   ```bash
-   cp .env.example .env
-   ```
-
-## Fonctionnalités
-
-- Présentation de mes compétences techniques.
-- Vitrine de mes projets avec des liens vers les dépôts GitHub.
-- Design réactif et moderne, optimisé pour tous les appareils.
+Après modification des captures, lancer `node scripts/images.mjs` pour régénérer les variantes avec Sharp. Pour les images de partage, lancer `node scripts/share.mjs` pendant que la prévisualisation tourne sur le port 4321. Relancer ensuite `pnpm build` pour intégrer les fichiers générés.
 
 ## Contact
 

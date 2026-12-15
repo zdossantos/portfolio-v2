@@ -7,7 +7,7 @@ test.describe("Homepage – chargement et SEO", () => {
 
   test("se charge avec le bon titre", async ({ page }) => {
     await expect(page).toHaveTitle(
-      /Zacharie Dos Santos.*Développeur Freelance Fullstack/
+      /Zacharie Dos Santos.*Développeur freelance à Dijon/,
     );
   });
 
@@ -24,14 +24,14 @@ test.describe("Homepage – chargement et SEO", () => {
   test("possède les balises Open Graph", async ({ page }) => {
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
       "content",
-      /.+/
+      /.+/,
     );
     await expect(
-      page.locator('meta[property="og:description"]')
+      page.locator('meta[property="og:description"]'),
     ).toHaveAttribute("content", /.+/);
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
       "content",
-      /.+/
+      /.+/,
     );
   });
 
@@ -86,13 +86,8 @@ test.describe("Homepage – sections visibles", () => {
     await expect(h1).toContainText("Zacharie Dos Santos");
   });
 
-  test("photo de profil se charge", async ({ page }) => {
-    const profileImg = page.locator('img[src="/images/profile.webp"]').first();
-    await expect(profileImg).toBeVisible();
-    const naturalWidth = await profileImg.evaluate(
-      (el: HTMLImageElement) => el.naturalWidth
-    );
-    expect(naturalWidth).toBeGreaterThan(0);
+  test("le nom reste lisible sans image intercalée", async ({ page }) => {
+    await expect(page.locator("h1 img")).toHaveCount(0);
   });
 
   test("section Freelance est visible", async ({ page }) => {
@@ -102,7 +97,10 @@ test.describe("Homepage – sections visibles", () => {
   });
 
   test("section Stack est visible", async ({ page }) => {
-    const stack = page.locator("section").filter({ hasText: /Stack|technolog/i }).first();
+    const stack = page
+      .locator("section")
+      .filter({ hasText: /Stack|technolog/i })
+      .first();
     await stack.scrollIntoViewIfNeeded();
     await expect(stack).toBeVisible();
   });

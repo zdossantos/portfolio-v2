@@ -7,45 +7,98 @@ test.describe("Projets – affichage des cartes", () => {
     await page.locator("#projects").scrollIntoViewIfNeeded();
   });
 
-  test('le titre "Mes Projets" est visible', async ({ page }) => {
-    const heading = page.locator("#projects-heading");
-    await expect(heading).toBeVisible();
-    await expect(heading).toContainText("Mes Projets");
+  test("les 9 fiches sont accessibles dans les deux vues", async ({ page }) => {
+    const links = page.locator("#projects article a");
+    await expect(links).toHaveCount(9);
+    await expect(page.locator("#projects-heading")).toContainText(
+      "Mes projets"
+    );
+    await expect(page.locator("#projects h3")).toContainText([
+      "Plummo",
+      "Parcoria",
+      "DLP Friends",
+      "Guide WAKFU",
+      "Lecture rapide",
+      "Mahasiah",
+    ]);
+    await page.getByRole("button", { name: "Vue en liste" }).click();
+    await expect(page.locator(".cover").first()).toBeHidden();
+    await expect(links.last()).toBeVisible();
+    await page.getByRole("button", { name: "Vue en grille" }).click();
+    await expect(page.locator(".cover").first()).toBeVisible();
+    await links.first().click();
+    await expect(page.locator("h1")).toContainText("Plummo");
+    await expect(page.getByText("Code sur GitHub")).toHaveAttribute(
+      "href",
+      "https://github.com/zdossantos/plummo"
+    );
   });
-
-  test("au moins une carte projet est affichée", async ({ page }) => {
-    // Attendre que les cartes soient rendues (React client:load)
-    await page.waitForFunction(() => {
-      const section = document.querySelector("#projects");
-      return section && section.querySelectorAll("img").length > 0;
-    });
-    const cards = page.locator("#projects img");
-    const count = await cards.count();
-    expect(count).toBeGreaterThan(0);
-  });
-
-  test("les titres de projets sont affichés", async ({ page }) => {
-    await page.waitForFunction(() => {
-      const section = document.querySelector("#projects");
-      if (!section) return false;
-      // Project cards use h2 headings
-      const headings = section.querySelectorAll("h2");
-      return headings.length > 1; // more than just the section heading
-    });
-    const titles = page.locator("#projects h2");
-    const count = await titles.count();
-    expect(count).toBeGreaterThan(1);
-  });
-
-  test("les liens GitHub des projets sont présents", async ({ page }) => {
-    await page.waitForFunction(() => {
-      const section = document.querySelector("#projects");
-      if (!section) return false;
-      return section.querySelectorAll('a[href*="github.com"]').length > 0;
-    });
-    const ghLinks = page.locator('#projects a[href*="github.com"]');
-    const count = await ghLinks.count();
-    expect(count).toBeGreaterThan(0);
+  test("chaque fiche possède un titre unique, un lien canonique et un balisage cohérent", async ({
+    page,
+  }) => {
+    const paths = await page
+      .locator("#projects article a")
+      .evaluateAll((links) => links.map((a) => a.getAttribute("href")!));
+    const titles = new Set();
+    const descriptions = new Set();
+    const sitemap = await (await page.request.get("/sitemap-0.xml")).text();
+    for (const path of paths) {
+      await page.goto(path);
+      const canonical = await page
+        .locator('link[rel="canonical"]')
+        .getAttribute("href");
+      expect(new URL(canonical!).pathname).toBe(path);
+      expect(sitemap).toContain("<loc>" + canonical + "</loc>");
+      await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
+        "content",
+        canonical!
+      );
+      const card = new URL(
+        "/images/social/" + path.split("/")[2] + ".jpg",
+        canonical!
+      ).href;
+      for (const selector of [
+        'meta[property="og:image"]',
+        'meta[name="twitter:image"]',
+      ]) {
+        await expect(page.locator(selector)).toHaveAttribute("content", card);
+      }
+      const response = await page.request.get(new URL(card).pathname);
+      expect(response.status()).toBe(200);
+      expect(response.headers()["content-type"]).toContain("image/jpeg");
+      const data = JSON.parse(
+        (await page
+          .locator('script[type="application/ld+json"]')
+          .textContent())!
+      );
+      expect(data["@graph"]).toContainEqual(
+        expect.objectContaining({
+          "@type": "CreativeWork",
+          url: canonical,
+          image: card,
+        })
+      );
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth
+        )
+      ).toBe(true);
+      expect(
+        await page.evaluate(() =>
+          Array.from(document.images).every((i) => i.naturalWidth > 0)
+        )
+      ).toBe(true);
+      const description = await page.locator('meta[name="description"]').getAttribute("content");
+      expect(description).toContain(await page.locator("h1").innerText());
+      await expect(page.locator('meta[property="og:description"]')).toHaveAttribute("content", description!);
+      expect(data["@graph"]).toContainEqual(
+        expect.objectContaining({ "@type": "WebPage", description })
+      );
+      descriptions.add(description);
+      titles.add(await page.title());
+    }
+    expect(titles.size).toBe(paths.length);
+    expect(descriptions.size).toBe(paths.length);
   });
 });
 
@@ -59,9 +112,7 @@ test.describe("Freelance – section CTA", () => {
   test('bouton "Voir mon profil Malt" est visible et cliquable', async ({
     page,
   }) => {
-    const maltBtn = page
-      .locator("#freelance a[href*='malt.com']")
-      .first();
+    const maltBtn = page.locator("#freelance a[href*='malt.com']").first();
     await expect(maltBtn).toBeVisible();
     await expect(maltBtn).toBeEnabled();
   });
@@ -71,15 +122,10 @@ test.describe("Freelance – section CTA", () => {
     await expect(contactBtn).toBeVisible();
   });
 
-  test("les 4 highlights de disponibilité sont affichés", async ({ page }) => {
-    await page.waitForFunction(() => {
-      const section = document.querySelector("#freelance");
-      if (!section) return false;
-      return section.querySelectorAll("h3").length >= 4;
-    });
-    const highlights = page.locator("#freelance h3");
-    const count = await highlights.count();
-    expect(count).toBeGreaterThanOrEqual(4);
+  test("les modalités de travail sont explicites", async ({ page }) => {
+    await expect(page.locator("#freelance")).toContainText(
+      "Dijon & à distance"
+    );
   });
 });
 

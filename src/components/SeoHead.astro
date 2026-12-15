@@ -1,204 +1,152 @@
 ---
+import { siteEnv, siteMetadata as meta } from "../config/site";
+import { projects, type Project } from "../config/projects";
 import GoogleAnalytics from "./GoogleAnalytics.astro";
-import { siteEnv, siteMetadata } from "../config/site";
-
 interface Props {
-  title?: string;
-  description?: string;
-  canonical?: string;
-  ogImage?: string;
-  ogImageAlt?: string;
+  project?: Project;
 }
-
-const {
-  title = siteMetadata.defaultTitle,
-  description = siteMetadata.defaultDescription,
-  canonical,
-  ogImage = siteMetadata.defaultOgImage,
-  ogImageAlt = siteMetadata.defaultOgImageAlt,
-} = Astro.props;
-
-const toAbsoluteUrl = (value: string) => {
-  if (/^https?:\/\//i.test(value)) {
-    return value;
-  }
-
-  return new URL(value, `${siteEnv.siteUrl}/`).toString();
-};
-
-const canonicalUrl = toAbsoluteUrl(canonical ?? Astro.url.pathname);
-const ogImageUrl = toAbsoluteUrl(ogImage);
-
-const jsonLdPerson = {
-  "@context": "https://schema.org",
+const { project: p } = Astro.props;
+const base = Astro.site?.href ?? siteEnv.siteUrl + "/";
+const url = new URL(Astro.url.pathname, base).href;
+const title = p
+  ? p.title + " – " + p.category + " | " + meta.author
+  : meta.defaultTitle;
+const description = p?.metaDescription ?? meta.defaultDescription;
+const image = new URL(p ? `/images/social/${p.slug}.jpg` : "/images/share.jpg", base).href;
+const imageAlt = p ? `${p.title} — ${p.category} par ${meta.author}` : `${meta.author}, développeur freelance à Dijon`;
+const websiteId = base + "#website";
+const pageId = url + "#page";
+const author = {
   "@type": "Person",
-  name: siteMetadata.author,
-  url: siteEnv.siteUrl,
-  image: ogImageUrl,
-  sameAs: [
-    siteMetadata.socialLinks.github,
-    siteMetadata.socialLinks.twitter,
-    siteMetadata.socialLinks.malt,
-    siteMetadata.socialLinks.linkedin,
-  ],
-  jobTitle: siteMetadata.professional.title,
-  worksFor: {
-    "@type": "Organization",
-    name: siteMetadata.professional.organizationName,
-  },
+  "@id": base + "#zacharie",
+  name: meta.author,
+  url: base,
+  jobTitle: "Développeur full stack freelance",
+  image: new URL("/images/profile.webp", base).href,
+  sameAs: Object.values(meta.socialLinks),
+  knowsAbout: [...new Set(projects.flatMap(project => Object.keys(project.examples)))],
   address: {
     "@type": "PostalAddress",
-    addressLocality: siteMetadata.geo.city,
-    addressRegion: siteMetadata.geo.regionName,
-    addressCountry: siteMetadata.geo.country,
-  },
-  knowsAbout: siteMetadata.professional.skills,
-  description: siteMetadata.defaultDescription,
-  email: siteMetadata.professional.email,
-  nationality: siteMetadata.professional.nationality,
-};
-
-const jsonLdWebsite = {
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  name: siteMetadata.siteName,
-  url: siteEnv.siteUrl,
-  description:
-    "Portfolio de Zacharie Dos Santos, développeur web freelance fullstack à Dijon. Vue.js, React, Next.js, Laravel, TypeScript.",
-  inLanguage: "fr-FR",
-  author: {
-    "@type": "Person",
-    name: siteMetadata.author,
+    addressLocality: "Dijon",
+    addressCountry: "FR",
   },
 };
-
-const jsonLdWebPage = {
+const content = p
+  ? {
+      "@type": "CreativeWork",
+      "@id": url + "#project",
+      mainEntityOfPage: { "@id": pageId },
+      image,
+      genre: p.category,
+      keywords: Object.keys(p.examples),
+      isPartOf: { "@id": websiteId },
+      name: p.title,
+      url,
+      description,
+      author: { "@id": author["@id"] },
+      inLanguage: "fr",
+      sameAs: [p.siteUrl, p.githubUrl].filter((link) =>
+        link?.startsWith("https://"),
+      ),
+    }
+  : {
+      "@type": "ItemList",
+      "@id": base + "#projects",
+      numberOfItems: projects.length,
+      name: "Mes projets",
+      itemListElement: projects.map(({ title, slug }, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        name: title,
+        url: base + "projets/" + slug + "/",
+        item: { "@id": base + "projets/" + slug + "/#project", "@type": "CreativeWork", name: title },
+      })),
+    };
+const schema = {
   "@context": "https://schema.org",
-  "@type": "WebPage",
-  name: title,
-  url: canonicalUrl,
-  description,
-  inLanguage: "fr-FR",
-  isPartOf: {
-    "@type": "WebSite",
-    url: siteEnv.siteUrl,
-  },
-  about: {
-    "@type": "Person",
-    name: siteMetadata.author,
-  },
-  primaryImageOfPage: {
-    "@type": "ImageObject",
-    url: ogImageUrl,
-  },
-};
-
-const jsonLdProfessionalService = {
-  "@context": "https://schema.org",
-  "@type": "ProfessionalService",
-  name: siteMetadata.professional.serviceName,
-  url: siteEnv.siteUrl,
-  image: ogImageUrl,
-  description: siteMetadata.professional.description,
-  address: {
-    "@type": "PostalAddress",
-    addressLocality: siteMetadata.geo.city,
-    addressRegion: siteMetadata.geo.regionName,
-    postalCode: siteMetadata.geo.postalCode,
-    addressCountry: siteMetadata.geo.country,
-  },
-  geo: {
-    "@type": "GeoCoordinates",
-    latitude: siteMetadata.geo.latitude,
-    longitude: siteMetadata.geo.longitude,
-  },
-  areaServed: siteMetadata.professional.areasServed,
-  serviceType: siteMetadata.professional.serviceTypes,
-  hasOfferCatalog: {
-    "@type": "OfferCatalog",
-    name: siteMetadata.professional.offerCatalogName,
-    itemListElement: siteMetadata.professional.offers.map((offer) => ({
-      "@type": "Offer",
-      itemOffered: {
-        "@type": "Service",
-        name: offer,
-      },
-    })),
-  },
-  sameAs: [
-    siteMetadata.socialLinks.github,
-    siteMetadata.socialLinks.malt,
-    siteMetadata.socialLinks.linkedin,
+  "@graph": [
+    author,
+    {
+      "@type": "WebSite",
+      "@id": websiteId,
+      url: base,
+      name: meta.author,
+      inLanguage: "fr",
+      publisher: { "@id": author["@id"] },
+    },
+    {
+      "@type": p ? "WebPage" : "CollectionPage",
+      "@id": pageId,
+      name: title,
+      url,
+      description,
+      inLanguage: "fr",
+      isPartOf: { "@id": websiteId },
+      about: { "@id": p ? content["@id"] : author["@id"] },
+      mainEntity: { "@id": content["@id"] },
+      primaryImageOfPage: { "@type": "ImageObject", url: image, width: 1200, height: 630 },
+      ...(p ? { breadcrumb: { "@id": url + "#breadcrumbs" } } : {}),
+    },
+    content,
+    ...(p
+      ? [
+          {
+            "@type": "BreadcrumbList",
+            "@id": url + "#breadcrumbs",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Accueil", item: base },
+              { "@type": "ListItem", position: 2, name: p.title, item: url },
+            ],
+          },
+        ]
+      : []),
   ],
 };
 ---
 
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="theme-color" content={siteMetadata.themeColor} />
-
-<link rel="preconnect" href="https://www.googletagmanager.com" />
-<link rel="dns-prefetch" href="https://www.googletagmanager.com" />
-<link rel="preload" as="image" href="/images/profile.webp" fetchpriority="high" />
-
-<GoogleAnalytics />
-
+<meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>{title}</title>
 <meta name="description" content={description} />
-<meta name="keywords" content={siteMetadata.keywords.join(", ")} />
-<meta name="author" content={siteMetadata.author} />
-<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
-<meta name="googlebot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
-<meta name="language" content={siteMetadata.language} />
-<meta name="rating" content="general" />
-<meta name="revisit-after" content="7 days" />
-<meta name="geo.region" content={siteMetadata.geo.region} />
-<meta name="geo.placename" content={siteMetadata.geo.placename} />
-<meta name="geo.position" content={siteMetadata.geo.position} />
-<meta name="ICBM" content={siteMetadata.geo.icbm} />
-<link rel="canonical" href={canonicalUrl} />
-<link rel="alternate" href={canonicalUrl} hreflang="fr-FR" />
-<link rel="alternate" href={canonicalUrl} hreflang="x-default" />
-
-{siteEnv.googleSiteVerification && (
-  <meta
-    name="google-site-verification"
-    content={siteEnv.googleSiteVerification}
-  />
+<meta name="author" content={meta.author} />
+<meta
+  name="google-site-verification"
+  content={siteEnv.googleSiteVerification}
+/>
+<link rel="canonical" href={url} />
+{!p && (
+  <link rel="preload" as="image" fetchpriority="high" href="/images/optimized/phantom-sm.webp" media="(max-width: 740px)" />
 )}
-
+{!p && (
+  <link rel="preload" as="image" fetchpriority="high" href="/images/optimized/phantom.webp" media="(width > 740px)" />
+)}
+<link rel="icon" href="/favicon.svg" />
+<link
+  rel="preload"
+  href="/fonts/mona.woff2"
+  as="font"
+  type="font/woff2"
+  crossorigin
+/>
 <meta property="og:type" content="website" />
-<meta property="og:url" content={canonicalUrl} />
+<meta property="og:locale" content="fr_FR" />
+<meta property="og:site_name" content={meta.author} />
+<meta property="og:url" content={url} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
-<meta property="og:image" content={ogImageUrl} />
-<meta property="og:image:url" content={ogImageUrl} />
-<meta property="og:image:secure_url" content={ogImageUrl} />
-<meta property="og:image:type" content="image/webp" />
+<meta property="og:image" content={image} />
+<meta property="og:image:type" content="image/jpeg" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content={ogImageAlt} />
-<meta property="og:locale" content={siteMetadata.locale} />
-<meta property="og:site_name" content={siteMetadata.siteName} />
-
+<meta property="og:image:alt" content={imageAlt} />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:site" content={siteMetadata.twitterHandle} />
-<meta name="twitter:creator" content={siteMetadata.twitterHandle} />
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={description} />
-<meta name="twitter:url" content={canonicalUrl} />
-<meta name="twitter:image" content={ogImageUrl} />
-<meta name="twitter:image:alt" content={ogImageAlt} />
-
-<link rel="icon" type="image/jpeg" href="/images/github-avatar.jpg" />
-<link rel="shortcut icon" href="/images/github-avatar.jpg" />
-<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-<link rel="apple-touch-icon" href="/images/profile.webp" />
-
-<script type="application/ld+json" set:html={JSON.stringify(jsonLdPerson)} />
-<script type="application/ld+json" set:html={JSON.stringify(jsonLdWebsite)} />
-<script type="application/ld+json" set:html={JSON.stringify(jsonLdWebPage)} />
+<meta name="twitter:image" content={image} />
+<meta name="twitter:image:alt" content={imageAlt} />
+<meta name="robots" content="max-image-preview:large" />
 <script
   type="application/ld+json"
-  set:html={JSON.stringify(jsonLdProfessionalService)}
+  set:html={JSON.stringify(schema).replaceAll("<", "\\u003c")}
 />
+<GoogleAnalytics />

@@ -1,14 +1,105 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import HeroSection from '../features/hero/HeroSection.astro';
-import ProjectList from '../features/projects/ProjectList';
-import StackSection from '../features/stack/StackSection';
-import FreelanceSection from '../features/freelance/FreelanceSection';
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Skills from "../components/Skills.astro";
+import ProjectPhoto from "../components/ProjectPhoto.astro";
+import Cover from "../components/Cover.astro";
+import { readFileSync } from "node:fs";
+import { projects } from "../config/projects";
+const archive = projects.slice(3);
+// Each colour wash is under 200 bytes. Inline them to avoid six requests.
+const wash = (slug: string) => readFileSync(`public/images/optimized/${slug}-wash.webp`, "base64");
 ---
 
 <BaseLayout>
-	<HeroSection />
-	<StackSection client:load />
-	<FreelanceSection client:load />
-	<ProjectList client:load />
+  <section class="hero">
+    <div class="horizon" aria-hidden="true">
+      <canvas></canvas>
+      <span class="meteor"></span>
+      <span class="meteor"></span>
+    </div>
+    <h1>
+      <span class="surname">Zacharie</span>{" "}
+      <span class="surname">Dos Santos</span>
+    </h1>
+    <p class="role">
+      Développeur full stack <a href="#freelance">freelance</a> à Dijon
+    </p>
+  </section>
+  <section id="projects">
+    <div class="headline">
+      <h2 id="projects-heading">
+        <a href="#projects">
+          Mes projets <sup>{projects.length}</sup>
+        </a>
+      </h2>
+      <div class="switch" hidden>
+        <button aria-label="Vue en grille" aria-pressed="true">
+          <svg viewBox="0 0 20 20" fill="currentColor">
+            <path d="M1 1H9V9H1ZM11 1H19V9H11ZM1 11H9V19H1ZM11 11H19V19H11Z" />
+          </svg>
+        </button>
+        <button aria-label="Vue en liste" aria-pressed="false">
+          <svg viewBox="0 0 20 20" stroke="currentColor" stroke-width="2.5">
+            <path d="M1 3H19M1 10H19M1 17H19" />
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="catalog">
+      {projects.slice(0, 3).map((p) => (
+        <article class="featured">
+          <a href={"/projets/" + p.slug + "/"}>
+            <Cover project={p} />
+            <div class="row">
+              <h3>{p.title}</h3>
+              <span>{p.category}</span>
+              <span>{Object.keys(p.examples).join(", ")}</span>
+            </div>
+          </a>
+        </article>
+      ))}
+      <div class="collection" role="region" aria-label="Autres projets">
+        <div class="spill" aria-hidden="true">
+          {archive.map((p) => (
+            <div data-project={p.slug} style={`--wash:url(data:image/webp;base64,${wash(p.slug)})`}></div>
+          ))}
+        </div>
+        <div class="controls">
+          <h2>À explorer</h2>
+          <output aria-live="polite">01 / {archive.length}</output>
+          <button aria-label="Projet précédent">←</button>
+          <button aria-label="Projet suivant">→</button>
+        </div>
+        <div class="sleeves">
+          {archive.map((p, i) => (
+            <article style={`--offset:${i === archive.length - 1 ? -1 : Math.min(i, 2)};--depth:${Math.min(i, archive.length - i, 2)}`}>
+              <a
+                href={"/projets/" + p.slug + "/"}
+                style={`--art:art-${p.slug}`}
+              >
+                <ProjectPhoto project={p} />
+                <div class="row">
+                  <h3>{p.title}</h3>
+                  <span>{p.category}</span>
+                  <span>{Object.keys(p.examples).join(", ")}</span>
+                </div>
+              </a>
+            </article>
+          ))}
+        </div>
+        <div class="filmstrip" hidden role="group" aria-label="Accès direct aux projets">
+          {archive.map((p) => (
+            <button type="button" aria-label={p.title} title={p.title}>
+              <img src={`/images/optimized/${p.slug}-thumb.webp`} alt="" loading="lazy" decoding="async" fetchpriority="low" />
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+  <Skills />
 </BaseLayout>
+<script>
+  import "../gallery";
+  import "../horizon";
+</script>
