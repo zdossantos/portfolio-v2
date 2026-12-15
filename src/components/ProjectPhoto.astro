@@ -27,7 +27,7 @@ const settings: Record<string, [string, string?]> = {
 const [alt, backdrop] = settings[project.slug];
 ---
 
-<div class:list={["photo", project.slug, { framed: backdrop }]}>
+<div class:list={["photo", project.slug]}>
   {backdrop && (
     <img
       class="scene"
@@ -39,17 +39,19 @@ const [alt, backdrop] = settings[project.slug];
       src={`/images/optimized/${backdrop}.webp`}
     />
   )}
-  <img
-    class="subject"
-    src={previewImage(project)}
-    srcset={previewSet(project)}
-    sizes={priority ? "(max-width: 900px) 90vw, 45vw" : "(max-width: 740px) 68vw, min(36vw, 530px)"}
-    decoding="async"
-    loading={priority ? "eager" : "lazy"}
-    fetchpriority={priority ? "high" : "auto"}
-    alt={alt}
-    draggable="false"
-  />
+  <div class="desktop-screen">
+    <img
+      class="subject"
+      src={previewImage(project)}
+      srcset={previewSet(project)}
+      sizes={priority ? "(max-width: 900px) 90vw, 45vw" : "(max-width: 740px) 68vw, min(36vw, 530px)"}
+      decoding="async"
+      loading={priority ? "eager" : "lazy"}
+      fetchpriority={priority ? "high" : "auto"}
+      alt={alt}
+      draggable="false"
+    />
+  </div>
 </div>
 <style>
   .photo {
@@ -61,59 +63,21 @@ const [alt, backdrop] = settings[project.slug];
     aspect-ratio: 5/4;
     background: #111318;
   }
-  img {
+  .scene {
     position: absolute;
     width: 100%;
     height: 100%;
     object-fit: cover;
-  }
-  .scene {
     filter: brightness(0.7);
     z-index: -1;
   }
-  .framed .subject {
-    width: 86%;
-    height: auto;
-    max-height: 91%;
-    border-radius: 3% / 4%;
-    box-shadow: 0 12px 40px #0009;
-    rotate: -5deg;
-    outline: 1px solid #fff4;
+  .desktop-screen {
+    width: 92%;
+    margin: 0;
   }
-  .lecture-rapide .subject {
-    width: 52%;
-    rotate: 6deg;
-  }
-  .life-game .subject {
-    rotate: 4deg;
-  }
-  .portfolio-v2 .subject {
-    width: 91%;
-    rotate: 0deg;
-    border: 5px solid #16161a;
-  }
-  .guide-wakfu .subject {
-    object-position: left top;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    img {
-      transition:
-        scale 0.85s cubic-bezier(0.22, 0.7, 0.2, 1),
-        rotate 0.8s;
-    }
-
-    .photo:hover .subject {
-      scale: 1.05;
-      rotate: 0deg;
-    }
-    :global(.current) .scene,
-    .photo:hover .scene {
-      scale: 1.09;
-    }
-  }
+  .guide-wakfu { background: linear-gradient(135deg,#144843,#799558) }
+  .mahasiah { background: linear-gradient(135deg,#976748,#302522) }
   @media (prefers-reduced-motion: reduce) {
-    .photo img {
-      transition: none !important;
-    }
+    .photo img { transition: none !important; }
   }
 </style>

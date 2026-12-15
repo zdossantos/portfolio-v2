@@ -292,8 +292,32 @@ test("l'accueil évite de charger les originaux de la visionneuse", async ({
   );
   expect(
     resources.filter(
-      (path) => /\.(png|jpg)$/.test(path) && path !== "/images/share.jpg"
+      (path) => /\.(png|jpg)$/.test(path) && !["/images/share.jpg", "/favicon.png"].includes(path)
     )
   ).toEqual([]);
   await expect(page.locator(".sample img")).toHaveCount(1);
+});
+
+test("les maquettes gardent leur format et restent dans la carte", async ({ page }) => {
+  await page.goto("/");
+  await page.locator('[data-family="Vibe coding"]').click();
+  const frames = new Map<string, number[]>();
+  for (const slug of ["plummo", "parcoria", "dlp-friends", "guide-wakfu", "portfolio-v2"]) {
+    await page.locator(`.matches [data-slug="${slug}"]`).click();
+    const card = page.locator("#preview");
+    const image = card.locator(`.lit[data-project="${slug}"]`);
+    await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    const format = (await card.getAttribute("data-format"))!;
+    const frame = (await card.locator(".sample").boundingBox())!;
+    const bounds = (await card.boundingBox())!;
+    const caption = (await card.locator(".caption").boundingBox())!;
+    const size = [frame.width, frame.height].map(Math.round);
+    if (!frames.has(format)) frames.set(format, size);
+    expect(size).toEqual(frames.get(format));
+    expect(frame.x + frame.width).toBeLessThanOrEqual(bounds.x + bounds.width + 1);
+    expect(frame.y + frame.height).toBeLessThanOrEqual(bounds.y + bounds.height + 1);
+    expect(frame.x >= caption.x + caption.width - 1 || frame.y >= caption.y + caption.height - 1).toBe(true);
+    if (format === "desktop" && bounds.width < 550) expect(frame.width).toBeGreaterThan(bounds.width * .8);
+  }
+  expect(frames.size).toBe(2);
 });

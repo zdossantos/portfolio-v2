@@ -7,10 +7,8 @@ const sources = {
   plummo: "public/images/work/plummo.png",
   "dlp-friends": "public/images/work/dlp.png",
   parcoria: "src/assets/parcoria.png",
-  day: "src/assets/day.png",
   thunder: "src/assets/thunder.jpg",
   phantom: "src/assets/backgrounds/phantom.jpg",
-  "portfolio-v2": "public/images/share.jpg",
 };
 for (const folder of ["public/images/gallery", "src/assets/backgrounds"]) {
   for (const file of await readdir(folder)) {
@@ -27,7 +25,7 @@ for (const [slug, src] of Object.entries(sources)) {
     "board",
     "mac",
   ].includes(slug);
-  const phone = ["plummo", "dlp-friends", "parcoria", "day"].includes(slug);
+  const phone = ["plummo", "dlp-friends", "parcoria"].includes(slug);
   const file = dir + slug;
   await sharp(src)
     .resize({
@@ -44,7 +42,7 @@ for (const [slug, src] of Object.entries(sources)) {
       .toFile(file + "-sm.webp");
     continue;
   }
-  if (slug !== "day") await sharp(src)
+  await sharp(src)
     .resize({
       width: 112,
       height: 90,

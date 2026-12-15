@@ -1,7 +1,7 @@
 ---
 import { siLaravel, siVuedotjs, siTypescript, siReact, siAstro, siSymfony,
   siSwift, siKotlin, siJetpackcompose, siStripe } from "simple-icons";
-import { projects, previewImage, previewSet } from "../config/projects";
+import { projects, phoneSizes, previewImage, previewSet } from "../config/projects";
 
 const groups = {
   "Web": ["Laravel", "Vue.js", "TypeScript", "React", "Astro", "Symfony"],
@@ -53,7 +53,7 @@ const matches = (tech: string) => entries.filter(p => Object.hasOwn(p.usages, te
       <div class="matches" role="group" aria-label="Choisir un aperçu">
         {entries.map(p => (
           <button type="button" aria-pressed="false" aria-controls="preview"
-            data-slug={p.slug} data-preview={previewImage(p)} data-srcset={previewSet(p)} data-examples={JSON.stringify(p.usages)}>
+            data-format={phoneSizes[p.slug] ? "phone" : "desktop"} data-slug={p.slug} data-preview={previewImage(p)} data-srcset={previewSet(p)} data-examples={JSON.stringify(p.usages)}>
             <img src={`/images/optimized/${p.slug}-thumb.webp`} alt="" loading="lazy" decoding="async" fetchpriority="low" />
             {p.title}
           </button>
@@ -109,7 +109,7 @@ const matches = (tech: string) => entries.filter(p => Object.hasOwn(p.usages, te
       image.decoding = "async";
       image.loading = "lazy";
       image.fetchPriority = "low";
-      image.sizes = "auto, 36vw";
+      image.sizes = item.button.dataset.format === "phone" ? "min(34vw, 205px)" : "(max-width: 640px) 82vw, min(42vw, 560px)";
       image.srcset = item.button.dataset.srcset!;
       image.src = item.button.dataset.preview!;
       sample.append(image);
@@ -123,6 +123,7 @@ const matches = (tech: string) => entries.filter(p => Object.hasOwn(p.usages, te
     const title = item.button.textContent!.trim();
     items.forEach(entry => entry.button.setAttribute("aria-pressed", String(entry === item)));
     bench.dataset.slug = slug;
+    preview.dataset.format = item.button.dataset.format;
     if (!bench.hidden)
       history.replaceState({ ...history.state, preview: { skill, slug } }, "");
     if (nearby) showImage(item);
