@@ -1,5 +1,12 @@
 # portfolio-v2
 
+## [2.2.0](https://github.com/zdossantos/portfolio-v2/compare/v2.1.1...v2.2.0) (2026-12-15)
+
+
+### Features
+
+* suivre le thème système et proposer les modes clair et sombre ([#75](https://github.com/zdossantos/portfolio-v2/issues/75)) ([f53a63b](https://github.com/zdossantos/portfolio-v2/commit/f53a63b66abea4af875bf68162c056287d84d3bd))
+
 ## [2.1.1](https://github.com/zdossantos/portfolio-v2/compare/v2.1.0...v2.1.1) (2026-12-15)
 
 
