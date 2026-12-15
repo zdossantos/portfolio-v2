@@ -14,8 +14,8 @@ env:
   NODE_VERSION: '22'
 
 jobs:
-  check:
-    name: Check, build and test
+  build:
+    name: Build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -33,25 +33,55 @@ jobs:
       - name: TypeScript check
         run: pnpm check
 
+      - run: pnpm build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: dist/
+          retention-days: 1
+
+  e2e:
+    name: E2E Tests – ${{ matrix.project }}
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [chromium, mobile-chrome, iphone]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: dist
+
       - name: Cache Playwright browsers
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          key: playwright-${{ matrix.project }}-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
 
       - name: Install Playwright browsers
-        run: pnpm exec playwright install --with-deps chromium webkit
-
-      - name: Build Astro site
-        run: pnpm build
+        run: pnpm exec playwright install --with-deps ${{ matrix.project == 'iphone' && 'webkit' || 'chromium' }}
 
       - name: Run Playwright tests
-        run: pnpm exec playwright test
+        run: pnpm exec playwright test --project=${{ matrix.project }}
 
       - name: Upload test report
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.project }}
           path: playwright-report/
           retention-days: 7
