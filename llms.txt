@@ -1,0 +1,25 @@
+# Zacharie Dos Santos – Développeur freelance à Dijon
+
+Développeur full stack freelance à Dijon, je crée des applications web et mobiles avec Laravel, Vue.js et React. Découvrez mes projets et contactez-moi.
+
+zacharie21000@gmail.com
+
+## Projets
+
+- [Plummo](https://www.zdossantos.fr/projets/plummo/) — Un jeu de soirée où la télé sert de plateau et chaque téléphone devient une manette.
+
+- [Parcoria](https://www.zdossantos.fr/projets/parcoria/) — Un carnet de visite pour retrouver ses attractions, suivre son budget et comparer ses sorties dans les parcs de loisirs.
+
+- [DLP Friends](https://www.zdossantos.fr/projets/dlp-friends/) — Une application de rencontres amicales entre adultes qui partagent la passion de Disneyland Paris.
+
+- [Guide WAKFU](https://www.zdossantos.fr/projets/guide-wakfu/) — Un carnet d’aventure qui accompagne les joueurs de WAKFU pas à pas dans les trois premiers épisodes du guide.
+
+- [Lecture rapide](https://www.zdossantos.fr/projets/lecture-rapide/) — Un lecteur de PDF qui affiche les mots les uns après les autres au même endroit sur l’écran.
+
+- [Mahasiah](https://www.zdossantos.fr/projets/mahasiah/) — Une boutique en ligne avec paiement par carte et un espace de gestion des stocks.
+
+- [Dofus Wanted](https://www.zdossantos.fr/projets/dofus-wanted/) — Un outil collaboratif pour signaler aux autres joueurs de Dofus l’apparition des personnages recherchés.
+
+- [Life Game](https://www.zdossantos.fr/projets/life-game/) — Une version interactive du Jeu de la vie de Conway pour observer, sauvegarder et rejouer des simulations.
+
+- [Portfolio v2](https://www.zdossantos.fr/projets/portfolio-v2/) — Le site que vous parcourez, avec une galerie interactive et une page dédiée à chaque réalisation.
