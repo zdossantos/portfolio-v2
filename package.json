@@ -1,7 +1,7 @@
 {
   "name": "portfolio-v2",
   "type": "module",
-  "version": "0.0.3",
+  "version": "2.0.0",
   "packageManager": "pnpm@9.15.9",
   "scripts": {
     "dev": "astro dev",
@@ -19,7 +19,6 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.4",
-    "@changesets/cli": "^2.31.1",
     "@playwright/test": "^1.62.1",
     "@types/node": "^25.6.2",
     "sharp": "0.34.5",

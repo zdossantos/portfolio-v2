@@ -1,0 +1,11 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "release-type": "node",
+  "include-component-in-tag": false,
+  "bootstrap-sha": "4c142774796f470a1c0b93d239c451ad0691b438",
+  "packages": {
+    ".": {
+      "package-name": "portfolio-v2"
+    }
+  }
+}
