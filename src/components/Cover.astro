@@ -9,19 +9,8 @@ const [width, height] = phoneSizes[p.slug]!;
 ---
 
 <div class={"cover " + p.slug} aria-hidden={detail ? undefined : "true"}>
-  {p.slug === "parcoria" && (
-    <img
-      class="secondary"
-      src="/images/optimized/day.webp"
-      srcset="/images/optimized/day-sm.webp 280w, /images/optimized/day.webp 460w"
-      sizes={detail ? "(max-width: 900px) 27vw, 14vw" : "(max-width: 740px) 16vw, 14vw"}
-      alt={detail ? "Détail d’une journée dans Parcoria" : ""}
-      width="460"
-      height="1000"
-    />
-  )}
-  <img src={previewImage(p)}
+  <img class="phone-screen" src={previewImage(p)}
     srcset={previewSet(p)}
-    sizes={detail ? "(max-width: 900px) 31vw, 16vw" : p.slug === "parcoria" ? "(max-width: 740px) 16vw, 14vw" : "(max-width: 740px) 21vw, 16vw"}
+    sizes={detail ? "(max-width: 900px) 31vw, 16vw" : "(max-width: 740px) 21vw, 16vw"}
     decoding="async" fetchpriority={detail ? "high" : "auto"} alt={detail ? `Écran d’accueil de ${p.title}` : ""} width={width} height={height} />
 </div>

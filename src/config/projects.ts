@@ -202,6 +202,6 @@ export const projects: Project[] = [
       "Astro génère le contenu en HTML pendant la compilation. Le catalogue alimente aussi les liens internes et les données structurées. Les projets restent consultables lorsque JavaScript est désactivé.",
     githubUrl: github + "portfolio-v2",
     siteUrl: "/",
-    image: "/images/share.jpg",
+    image: "/images/gallery/portfolio-v2.webp",
   },
 ];

@@ -44,11 +44,9 @@ header {
   height: 88px;
   font-weight: 500;
 }
-.brand {
-  font-size: 36px;
-  font-weight: 500;
-  letter-spacing: -0.08em;
-  font-stretch: 125%;
+.brand img {
+  display: block;
+  object-fit: contain;
 }
 nav {
   margin-left: auto;
@@ -188,24 +186,19 @@ footer > a,
   aspect-ratio: 1.25;
 }
 
+.phone-screen,
+[data-format="phone"] .sample {
+  aspect-ratio: 6 / 13;
+  border: clamp(3px, .34vw, 6px) solid #17171e;
+  border-radius: 13% / 6%;
+  box-shadow: 0 0 0 1px #ffffff57, var(--screen-shadow);
+}
 .cover img {
   position: absolute;
-  height: 94%;
+  height: 91%;
   width: auto;
-  object-fit: contain;
-  box-shadow: var(--screen-shadow);
-}
-.cover:is(.parcoria, .dlp-friends, .plummo) img {
-  border-radius: 11%/5%;
-}
-.parcoria img {
-  transform: translate(-33%, -3%) rotate(-7deg);
-  z-index: 1;
-}
-.parcoria img.secondary {
-  transform: translate(44%, 1%) rotate(9deg);
-  height: 88%;
-  z-index: 0;
+  object-fit: cover;
+  object-position: top;
 }
 h3 {
   font-weight: 500;
@@ -335,15 +328,6 @@ sup {
   overflow: clip;
   background: var(--color-paper-2);
 }
-.cover img {
-  max-width: 95%;
-  height: auto;
-  max-height: 96%;
-}
-.cover:is(.plummo, .dlp-friends) img {
-  height: 92%;
-  transform: rotate(-6deg);
-}
 .cover.dlp-friends {
   background: linear-gradient(#48234ec9, #ffacd33d),
     url("/images/optimized/phantom.webp") center/cover;
@@ -381,16 +365,6 @@ sup {
   max-height: none;
   border: 4px solid #1b1922;
   transition: translate 0.5s var(--ease-out);
-}
-.catalog .parcoria img {
-  height: 87%;
-  top: 35%;
-}
-.catalog .parcoria .secondary {
-  top: 30%;
-}
-.catalog .dlp-friends img {
-  transform: rotate(8deg);
 }
 .catalog:not(.list) .featured:first-child a {
   transform: translateY(4%) rotate(-3deg);
@@ -449,8 +423,9 @@ footer {
   header {
     height: 68px;
   }
-  .brand {
-    font-size: 28px;
+  .brand img {
+    width: 44px;
+    height: 44px;
   }
 
   .list .row {
@@ -488,13 +463,6 @@ footer {
     top: 24%;
     height: 100%;
     border-width: 2px;
-  }
-  .catalog .parcoria img {
-    height: 73%;
-    top: 32%;
-  }
-  .catalog .parcoria .secondary {
-    top: 23%;
   }
   .catalog:not(.list) .featured h3 {
     font-size: 3.85vw;
@@ -769,18 +737,6 @@ footer {
   }
 }
 
-.story .cover.parcoria img {
-  height: 85%;
-  max-width: none;
-  box-shadow: none;
-}
-.story .cover.parcoria .secondary {
-  height: 81%;
-  transform: translate(57%, 1%) rotate(5deg);
-}
-.story .cover.parcoria img:not(.secondary) {
-  transform: translate(-52%, -1%) rotate(-5deg);
-}
 .filmstrip {
   display: flex;
   justify-content: center;
@@ -830,14 +786,6 @@ footer {
   .current .row {
     animation: arrive 0.5s 0.09s var(--ease-out) backwards;
   }
-  .catalog:not(.list) .ready article.current .subject {
-    animation: settle 0.82s var(--ease-out);
-  }
-  @keyframes settle {
-    from {
-      transform: scale(1.13) translateX(3%);
-    }
-  }
   @media (hover: hover) and (pointer: fine) {
     @supports (animation-timeline: view()) {
       .catalog:not(.list) .featured .cover img {
@@ -845,9 +793,6 @@ footer {
         animation-composition: add;
         animation-timeline: view();
         animation-range: entry 0% exit 100%;
-      }
-      .catalog:not(.list) .featured .cover .secondary {
-        animation-direction: reverse;
       }
       @keyframes drift {
         from {
@@ -1379,6 +1324,7 @@ footer > a[href^="mailto"]:hover {
   isolation: isolate;
   position: relative;
   display: grid;
+  grid-template-columns: 100%;
   align-items: center;
   min-height: clamp(320px, 29vw, 490px);
   overflow: hidden;
@@ -1448,40 +1394,64 @@ footer > a[href^="mailto"]:hover {
   translate: 3px -3px;
 }
 .sample {
-  position: absolute;
-  inset: 0 0 0 52%;
-  pointer-events: none;
+  grid-area: 1 / 1;
+  justify-self: end;
+  position: relative;
+  overflow: hidden;
+  background: #17171e;
+  margin-block: 22px;
+}
+.caption {
+  grid-area: 1 / 1;
+}
+[data-format="phone"] .sample {
+  width: clamp(132px, 12.5vw, 205px);
+  justify-self: center;
+  left: 24%;
+}
+.desktop-screen,
+[data-format="desktop"] .sample {
+  aspect-ratio: 1.24;
+  width: min(44%, 550px);
+  margin-right: 4%;
+  border: 2px solid #25252e;
+  border-radius: clamp(9px, 1vw, 16px);
+  background: #121319;
+  box-shadow: 0 0 0 1px #ffffff42, var(--screen-shadow);
+  overflow: hidden;
+}
+.desktop-screen::before,
+[data-format="desktop"] .sample::before {
+  content: "";
+  display: block;
+  height: 7%;
+  background: radial-gradient(circle, #ffffff85 31%, transparent 36%) 0 50% / 33.333% 100% repeat-x;
+  width: 10%;
+  margin-left: 2%;
+}
+.sample img, .desktop-screen .subject {
+  width: 100%;
+  height: 93%;
+  object-fit: cover;
+  object-position: center top;
 }
 .sample img {
   position: absolute;
-  left: 8%;
-  top: 16%;
-  width: 96%;
-  height: 90%;
-  object-fit: cover;
-  object-position: left top;
-  border-radius: 18px;
-  box-shadow: 0 18px 64px #07071177;
+  bottom: 0;
+  left: 0;
   opacity: 0;
-  transform: translate(18%, 18%) rotate(9deg);
-  transition: opacity 0.32s, transform 0.74s var(--ease-out);
+  transition: opacity .24s;
 }
-.sample
-  img:is(
-    [data-project="plummo"],
-    [data-project="dlp-friends"],
-    [data-project="parcoria"]
-  ) {
-  width: 47%;
-  height: auto;
-  left: 22%;
-  top: 9%;
-  border: clamp(3px, 0.4vw, 7px) solid #191821;
-  border-radius: 12% / 5.5%;
+[data-format="phone"] .sample img {
+  height: 100%;
 }
 .sample .lit {
   opacity: 1;
-  transform: rotate(-7deg);
+}
+.lecture-rapide .subject,
+.sample [data-project="lecture-rapide"] {
+  object-fit: contain;
+  background: #f5f8fc;
 }
 @media (max-width: 800px) {
   .matches:not([hidden]) {
@@ -1497,8 +1467,10 @@ footer > a[href^="mailto"]:hover {
   .example {
     min-height: 290px;
   }
-  .caption {
+  [data-format="phone"] .caption {
     width: 60%;
+  }
+  .caption {
     padding: 24px 0 24px 5%;
   }
   .caption h3 {
@@ -1515,23 +1487,27 @@ footer > a[href^="mailto"]:hover {
     font-size: 14px;
     gap: 10px;
   }
-  .sample {
-    left: 63%;
+  [data-format="phone"] .sample {
+    width: clamp(100px, 32vw, 154px);
+    left: 28%;
   }
-  .sample img {
-    width: 220%;
-    top: 18%;
-    height: 76%;
+}
+@media (max-width: 640px) {
+  .example[data-format="desktop"] {
+    padding: 6%;
+    gap: 22px;
   }
-  .sample
-    img:is(
-      [data-project="plummo"],
-      [data-project="dlp-friends"],
-      [data-project="parcoria"]
-    ) {
-    width: clamp(135px, 41vw, 220px);
-    left: 6%;
-    top: 12%;
+  [data-format="desktop"] .caption {
+    width: 100%;
+    padding: 0;
+  }
+  [data-format="desktop"] .sample {
+    grid-area: 2 / 1;
+    width: 100%;
+    margin: 0;
+  }
+  .example[data-format="desktop"]::after {
+    background: linear-gradient(#080a16e6, transparent 96%);
   }
 }
 @media (max-width: 480px) {
