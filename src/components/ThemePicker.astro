@@ -1,0 +1,62 @@
+<label class="theme" title="Apparence">
+  <select aria-label="Apparence">
+    <option value="system">Système</option>
+    <option value="light">Clair</option>
+    <option value="dark">Sombre</option>
+  </select>
+  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <g class="system"><rect x="2" y="4" width="20" height="13" rx="2" /><path d="M12 17v4m-4 0h8" /></g>
+    <g class="light"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" /></g>
+    <path class="dark" d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z" />
+  </svg>
+</label>
+<script>
+  const picker = document.querySelector<HTMLSelectElement>(".theme select")!;
+  const root = document.documentElement;
+  function sync() {
+    picker.value = root.dataset.theme ?? "system";
+  }
+  sync();
+  picker.addEventListener("change", () => {
+    const mode = picker.value;
+    if (mode === "system") delete root.dataset.theme;
+    else root.dataset.theme = mode;
+    try {
+      if (mode === "system") localStorage.removeItem("theme");
+      else localStorage.setItem("theme", mode);
+    } catch { /* The current page still works with storage disabled. */ }
+  });
+  window.addEventListener("pageshow", sync);
+</script>
+<style>
+  .theme {
+    position: relative;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    overflow: hidden;
+    border-radius: 50%;
+  }
+  .theme:is(:hover, :focus-within) { background: var(--color-paper-3); }
+  .theme:focus-within { outline: 2px solid var(--color-focus); }
+  select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    font-size: 16px;
+    opacity: 0;
+    cursor: pointer;
+  }
+  svg { width: 21px; pointer-events: none; }
+  svg > * { display: none; }
+  :global(html:not([data-theme])) .system,
+  :global([data-theme="light"]) .light,
+  :global([data-theme="dark"]) .dark { display: block; }
+  @media (max-width: 440px) {
+    .theme { margin-inline: -6px -10px; }
+  }
+  @media (scripting: none) { .theme { display: none; } }
+</style>

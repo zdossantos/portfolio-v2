@@ -41,7 +41,7 @@ const matches = (tech: string) => entries.filter(p => Object.hasOwn(p.usages, te
         return (
           <button type="button" data-group={group} value={tech} aria-pressed="false" aria-controls="examples">
             {typeof icon === "string" ? <b aria-hidden="true">{icon}</b> :
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill={icon.hex === "000000" ? "white" : "#" + icon.hex}>
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill={icon.hex === "000000" ? "currentColor" : "#" + icon.hex}>
                 <path d={icon.path} />
               </svg>}
             {tech === "Kotlin Multiplatform" ? "Kotlin" : tech}

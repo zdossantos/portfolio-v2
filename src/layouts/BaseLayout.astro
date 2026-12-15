@@ -1,5 +1,6 @@
 ---
 import "../styles/portfolio.css";
+import ThemePicker from "../components/ThemePicker.astro";
 import SocialLinks from "../components/SocialLinks.astro";
 import SeoHead from "../components/SeoHead.astro";
 import { siteMetadata as meta } from "../config/site";
@@ -13,6 +14,20 @@ const home = project ? "/" : "";
 
 <html lang="fr">
   <head>
+    <script is:inline>
+      // Apply the saved preference before the first paint.
+      function restoreTheme() {
+        try {
+          const value = localStorage.getItem("theme");
+          if (value === "light" || value === "dark") document.documentElement.dataset.theme = value;
+          else delete document.documentElement.dataset.theme;
+        } catch { /* Use the system palette. */ }
+      }
+      restoreTheme();
+      window.addEventListener("pageshow", (event) => {
+        if (event.persisted) restoreTheme();
+      });
+    </script>
     <style is:global>
       html,
       body {
@@ -34,6 +49,7 @@ const home = project ? "/" : "";
         <a href={home + "#stack"}>Compétences</a>
       </nav>
       <a href={home + "#freelance"}>Contact</a>
+      <ThemePicker />
     </header>
     <main id="main">
       <slot />
