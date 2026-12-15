@@ -85,17 +85,24 @@ const matches = (tech: string) => entries.filter(p => Object.hasOwn(p.usages, te
   const items = Array.from(bench.querySelectorAll<HTMLButtonElement>(".matches button"), button => ({
     button, examples: JSON.parse(button.dataset.examples!) as Record<string, string>
   }));
-  let current = items[0];
+  const saved = history.state?.preview;
+  let current = items.find(item => item.button.dataset.slug === saved?.slug) ?? items[0];
 
-  function show(item: typeof items[number]) {
-    current = item;
+  const sample = preview.querySelector(".sample")!;
+  let nearby = false;
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    nearby = true;
+    observer.disconnect();
+    showImage(current);
+  }, { rootMargin: "480px 0px" });
+  observer.observe(bench.closest("#stack")!);
+
+  function showImage(item: typeof items[number]) {
     const slug = item.button.dataset.slug!;
-    const title = item.button.textContent!.trim();
-    items.forEach(entry => entry.button.setAttribute("aria-pressed", String(entry === item)));
-    bench.dataset.slug = slug;
-    const sample = preview.querySelector(".sample")!;
     let image = sample.querySelector<HTMLImageElement>(`[data-project="${slug}"]`);
     if (!image) {
+      sample.querySelector("img:not(.lit)")?.remove();
       image = new Image();
       image.alt = "";
       image.dataset.project = slug;
@@ -108,6 +115,17 @@ const matches = (tech: string) => entries.filter(p => Object.hasOwn(p.usages, te
       sample.append(image);
     }
     sample.querySelectorAll("img").forEach(img => img.classList.toggle("lit", img === image));
+  }
+
+  function show(item: typeof items[number]) {
+    current = item;
+    const slug = item.button.dataset.slug!;
+    const title = item.button.textContent!.trim();
+    items.forEach(entry => entry.button.setAttribute("aria-pressed", String(entry === item)));
+    bench.dataset.slug = slug;
+    if (!bench.hidden)
+      history.replaceState({ ...history.state, preview: { skill, slug } }, "");
+    if (nearby) showImage(item);
     preview.querySelector(".caption span")!.textContent = skill;
     preview.querySelector("h3")!.textContent = title;
     preview.querySelector("p")!.textContent = item.examples[skill];
@@ -138,6 +156,9 @@ const matches = (tech: string) => entries.filter(p => Object.hasOwn(p.usages, te
     select(button.value);
   });
   items.forEach(item => item.button.onclick = () => show(item));
-  activate(families[0]);
+  const restored = technologies.find(button => button.value === saved?.skill);
+  if (restored) lastSkill.set(restored.dataset.group!, restored.value);
+  const family = restored?.dataset.group ?? saved?.skill;
+  activate(Array.from(families).find(button => button.dataset.family === family) ?? families[0]);
   bench.hidden = false;
 </script>

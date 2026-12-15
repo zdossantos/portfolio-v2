@@ -279,9 +279,12 @@ test("l'accueil évite de charger les originaux de la visionneuse", async ({
 }) => {
   await page.goto("/");
   await page.locator("#stack").scrollIntoViewIfNeeded();
-  await page
-    .locator(".sample .lit")
-    .evaluate((img: HTMLImageElement) => img.decode());
+  // WebKit can switch srcset candidates during layout, cancelling an early decode().
+  const preview = page.locator(".sample .lit");
+  await expect.poll(() => preview.evaluate((img: HTMLImageElement) =>
+    img.complete && img.naturalWidth > 0
+  )).toBe(true);
+  await preview.evaluate((img: HTMLImageElement) => img.decode());
   const resources = await page.evaluate(() =>
     performance
       .getEntriesByType("resource")

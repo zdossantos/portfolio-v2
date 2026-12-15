@@ -10,18 +10,35 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const strip = get(".filmstrip");
 const spill = collection.querySelectorAll(".spill > div");
 const galleryButtons = strip.querySelectorAll("button");
-galleryButtons.forEach((frame, i) => (frame.onclick = () => select(i)));
-strip.hidden = false;
-let active = 0;
-function select(index: number) {
+galleryButtons.forEach((button, i) => {
+  button.onclick = () => {
+    select(i);
+    button.focus({ preventScroll: true });
+  };
+});
+const buttons = toggle.querySelectorAll("button");
+const output = controls.querySelector("output")!;
+let active = -1;
+let list = false;
+
+function select(index: number, asList = list) {
   const n = cards.length;
-  active = (index + n) % n;
-  history.replaceState({ ...history.state, slide: active }, "");
-  const list = catalog.classList.contains("list");
+  const next = (index + n) % n;
+  if (next === active && list === asList) return;
+  if (active !== -1)
+    history.replaceState({ ...history.state, slide: next, list: asList }, "");
+  if (asList !== list) {
+    list = asList;
+    catalog.classList.toggle("list", list);
+    buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(i === Number(list))));
+  }
+  active = next;
   cards.forEach((card, i) => {
     spill[i].classList.toggle("lit", i === active);
     galleryButtons[i].setAttribute("aria-pressed", String(i === active));
     const offset = ((i - active + n + n / 2) % n) - n / 2;
+    // Keep previously seen images for the outgoing animation.
+    if (!list && Math.abs(offset) <= 1) card.classList.add("loaded");
     card.style.setProperty(
       "--offset",
       String(Math.max(-2, Math.min(2, offset)))
@@ -33,24 +50,22 @@ function select(index: number) {
     else card.removeAttribute("aria-hidden");
   });
   const title = cards[active].querySelector("h3")!.textContent;
-  controls.querySelector("output")!.textContent =
+  output.textContent =
     String(active + 1).padStart(2, "0") + " / " + n;
-  controls.querySelector("output")!.setAttribute("aria-label", title!);
+  output.setAttribute("aria-label", title!);
 }
-select(Number.isInteger(history.state?.slide) ? history.state.slide : 0);
+const saved = history.state?.slide;
+select(Number.isInteger(saved) && saved >= 0 && saved < cards.length ? saved : 0,
+  history.state?.list === true);
 collection.classList.add("ready");
-toggle.hidden = false;
-const buttons = toggle.querySelectorAll("button");
-buttons.forEach(
-  (button, index) =>
-    (button.onclick = () => {
-      catalog.classList.toggle("list", index === 1);
-      buttons.forEach((b) =>
-        b.setAttribute("aria-pressed", String(b === button))
-      );
-      select(active);
-    })
-);
+const approach = new IntersectionObserver(([entry]) => {
+  if (!entry.isIntersecting) return;
+  collection.classList.add("nearby");
+  approach.disconnect();
+}, { rootMargin: "240px 0px" });
+approach.observe(track);
+strip.hidden = toggle.hidden = false;
+buttons.forEach((button, i) => (button.onclick = () => select(active, i === 1)));
 controls
   .querySelectorAll("button")
   .forEach((b, i) => (b.onclick = () => select(active + (i ? 1 : -1))));
@@ -76,6 +91,12 @@ collection.addEventListener("keydown", (event) => {
 let start: number | undefined,
   startY = 0,
   dragged = false;
+let dragFrame = 0;
+let dragOffset = 0;
+function paintDrag() {
+  dragFrame = 0;
+  track.style.setProperty("--drag", dragOffset + "px");
+}
 track.onpointerdown = (e) => {
   if (!e.isPrimary || e.button !== 0 || catalog.classList.contains("list"))
     return;
@@ -98,15 +119,16 @@ track.onpointermove = (e) => {
     track.setPointerCapture(e.pointerId);
     track.classList.add("dragging");
   }
-  if (!reduced.matches)
-    track.style.setProperty(
-      "--drag",
-      Math.max(-120, Math.min(120, delta * 0.55)) + "px"
-    );
+  if (!reduced.matches) {
+    dragOffset = Math.max(-120, Math.min(120, delta * 0.55));
+    if (!dragFrame) dragFrame = requestAnimationFrame(paintDrag);
+  }
 };
 function release(e: PointerEvent) {
   if (start === undefined || !e.isPrimary) return;
   const delta = e.clientX - start;
+  cancelAnimationFrame(dragFrame);
+  dragFrame = 0;
   track.classList.remove("dragging");
   track.style.removeProperty("--drag");
   if (dragged && e.type === "pointerup" && Math.abs(delta) > 32)

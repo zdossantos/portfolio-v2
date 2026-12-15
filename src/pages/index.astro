@@ -70,9 +70,15 @@ const wash = (slug: string) => readFileSync(`public/images/optimized/${slug}-was
           <button aria-label="Projet précédent">←</button>
           <button aria-label="Projet suivant">→</button>
         </div>
+        <script is:inline>
+          // Reserve the carousel geometry until deferred modules finish, even on failure.
+          const galleryRegion = document.currentScript.parentElement;
+          galleryRegion.classList.add("pending");
+          document.addEventListener("DOMContentLoaded", () => galleryRegion.classList.remove("pending"), { once: true });
+        </script>
         <div class="sleeves">
-          {archive.map((p, i) => (
-            <article style={`--offset:${i === archive.length - 1 ? -1 : Math.min(i, 2)};--depth:${Math.min(i, archive.length - i, 2)}`}>
+          {archive.map((p) => (
+            <article>
               <a
                 href={"/projets/" + p.slug + "/"}
                 style={`--art:art-${p.slug}`}

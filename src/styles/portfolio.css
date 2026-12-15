@@ -8,11 +8,8 @@
   font-display: swap;
 }
 :root {
-  --surface: oklch(11% 0.028 264);
   --line: 1px solid var(--color-rule-2);
-  --veil: oklch(13% 0.055 260 / 0.28);
   --screen-shadow: 0 24px 44px oklch(6% 0.035 260 / 0.68);
-  --game: oklch(35% 0.105 264);
   --tracking-display: -0.045em;
 }
 body {
@@ -66,11 +63,6 @@ button:hover {
 a:active,
 button:active {
   opacity: 0.72;
-}
-button:disabled {
-  background: var(--color-paper-2);
-  color: var(--color-muted);
-  cursor: not-allowed;
 }
 header > a:last-child,
 footer > a,
@@ -220,9 +212,11 @@ h3 {
   font-size: var(--text-lg);
 }
 
+.row span {
+  display: block;
+}
 .row span,
 .bottom {
-  display: block;
   font-size: var(--text-sm);
   color: var(--color-muted);
 }
@@ -429,14 +423,6 @@ footer,
 footer > a {
   font-size: var(--text-lead);
 }
-.bottom {
-  display: flex;
-  margin-top: var(--space-2xl);
-  flex-wrap: wrap;
-}
-.bottom a:first-of-type {
-  margin-left: auto;
-}
 .story h1 {
   font-size: var(--text-display-s);
 }
@@ -445,7 +431,6 @@ footer > a {
   overflow: hidden;
 }
 .story .action {
-  border-radius: 10px;
   margin-right: var(--space-md);
 }
 
@@ -472,9 +457,6 @@ footer {
     display: block;
   }
 
-  .bottom a:first-of-type {
-    margin-left: 0;
-  }
 }
 @media (max-width: 740px) {
   .hero {
@@ -608,29 +590,30 @@ footer {
   bottom: 8%;
   font-size: 22px;
 }
-/* Start with the same geometry before and after the gallery module loads.
-   With scripting disabled the native horizontal scroller above remains usable. */
-@media (scripting: enabled) {
-  .catalog:not(.list) .sleeves {
-    display: grid;
-    grid-template-columns: var(--size);
-    justify-content: center;
-    overflow: clip;
-    scroll-snap-type: none;
-    touch-action: pan-y pinch-zoom;
-  }
-  .catalog:not(.list) .sleeves article {
-    grid-area: 1/1;
-    align-self: center;
-    transform: perspective(1300px)
-      translateX(calc(var(--offset) * 92% + var(--drag, 0px)))
-      translateY(calc(var(--depth) * 7%)) rotateY(calc(var(--offset) * -22deg))
-      rotateZ(calc(var(--offset) * 5deg)) scale(calc(1 - var(--depth) * 0.13));
-    opacity: calc(1 - var(--depth) * 0.4);
-  }
-  .collection:not(.ready) .sleeves article:not(:first-child, :nth-child(2), :last-child) {
-    visibility: hidden;
-  }
+/* Match the first frame without blocking native scrolling if the module fails. */
+.pending:not(.ready) .sleeves article:not(:first-child) {
+  display: none;
+}
+.catalog:not(.list) :is(.pending, .ready) .sleeves {
+  display: grid;
+  grid-template-columns: var(--size);
+  justify-content: center;
+  overflow: clip;
+  scroll-snap-type: none;
+  touch-action: pan-y pinch-zoom;
+}
+.catalog:not(.list) .ready .sleeves article {
+  grid-area: 1/1;
+  align-self: center;
+  transform: perspective(1300px)
+    translateX(calc(var(--offset) * 92% + var(--drag, 0px)))
+    translateY(calc(var(--depth) * 7%)) rotateY(calc(var(--offset) * -22deg))
+    rotateZ(calc(var(--offset) * 5deg)) scale(calc(1 - var(--depth) * 0.13));
+  opacity: calc(1 - var(--depth) * 0.4);
+}
+.ready:not(.nearby) article:not(.current) .photo img,
+.ready article:not(.loaded) .photo img {
+  display: none;
 }
 .catalog:not(.list) .ready article {
   transition: transform 0.65s cubic-bezier(0.22, 0.75, 0.22, 1), opacity 0.45s;
@@ -921,7 +904,6 @@ footer {
   overflow: hidden;
   pointer-events: none;
   z-index: -1;
-  mask-image: linear-gradient(transparent, black 38% 64%, transparent);
 }
 .list .spill {
   display: none;
@@ -930,7 +912,9 @@ footer {
   position: absolute;
   inset: 0;
   opacity: 0;
-  transition: opacity 0.65s;
+  /* Keep the fade mask on each static layer while their opacity changes. */
+  mask-image: linear-gradient(transparent, black 38% 64%, transparent);
+  transition: opacity 0.42s;
   background: radial-gradient(
       ellipse 85% 70% at 75% 20%,
       var(--upper, transparent),
@@ -1057,11 +1041,10 @@ footer > a[href^="mailto"]:hover {
   margin: 36px auto 0;
 }
 .bottom {
+  margin-top: var(--space-2xl);
+  flex-wrap: wrap;
   justify-content: center;
   gap: 16px;
-}
-.bottom a:first-of-type {
-  margin-left: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
   html:has(.ready) {
@@ -1077,19 +1060,6 @@ footer > a[href^="mailto"]:hover {
     from {
       translate: 0 0.45em;
       opacity: 0.8;
-    }
-  }
-  .hero img {
-    animation: pop 1s 0.13s backwards;
-  }
-  @keyframes pop {
-    from {
-      scale: 0.2;
-      rotate: 18deg;
-    }
-    60% {
-      scale: 1.14;
-      rotate: -14deg;
     }
   }
 }

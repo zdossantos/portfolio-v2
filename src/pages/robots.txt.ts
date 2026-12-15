@@ -1,4 +1,7 @@
-User-agent: *
+import type { APIRoute } from "astro";
+
+export const GET: APIRoute = ({ site }) =>
+  new Response(`User-agent: *
 Allow: /
 Disallow: /api/
 
@@ -64,7 +67,5 @@ Allow: /
 # ──────────────────────────────────────────
 # Sitemaps
 # ──────────────────────────────────────────
-Sitemap: https://www.zdossantos.fr/sitemap-index.xml
-
-# Fichier LLMs.txt (contexte structuré pour les IA)
-# https://zdossantos.fr/llms.txt
+Sitemap: ${new URL("/sitemap-index.xml", site)}
+`, { headers: { "Content-Type": "text/plain; charset=utf-8" } });

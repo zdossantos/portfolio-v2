@@ -14,7 +14,7 @@ const images = project.slug === "parcoria"
   <button class="zoom" hidden aria-haspopup="dialog" aria-label="Agrandir le visuel">⤢</button>
   <dialog aria-label={project.title}>
     <form method="dialog"><button aria-label="Fermer" autofocus>×</button></form>
-    <template>{images.map(([src, alt], i) => <img src={src} alt={alt} hidden={i !== 0} />)}</template>
+    <template>{images.map(([src, alt]) => <img src={src} alt={alt} />)}</template>
     {images.length > 1 && <div class="picker">
       <button aria-pressed="true">Accueil</button>
       <button aria-pressed="false">Ma journée</button>
@@ -28,12 +28,13 @@ const images = project.slug === "parcoria"
   const images = template.content.querySelectorAll("img");
   const buttons = dialog.querySelectorAll<HTMLButtonElement>(".picker button");
   function show(index: number) {
+    const selected = images[index];
+    if (!selected.isConnected) template.before(selected);
     images.forEach((img, i) => (img.hidden = i !== index));
     buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(i === index)));
   }
   zoom.hidden = false;
   zoom.onclick = () => {
-    if (template.isConnected) template.replaceWith(template.content);
     show(0);
     dialog.showModal();
   };

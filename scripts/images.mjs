@@ -9,12 +9,13 @@ const sources = {
   parcoria: "src/assets/parcoria.png",
   day: "src/assets/day.png",
   thunder: "src/assets/thunder.jpg",
-  phantom: "public/images/work/phantom.jpg",
+  phantom: "src/assets/backgrounds/phantom.jpg",
   "portfolio-v2": "public/images/share.jpg",
 };
-for (const file of await readdir("public/images/gallery")) {
-  if (file.endsWith(".webp"))
-    sources[file.slice(0, -5)] = "public/images/gallery/" + file;
+for (const folder of ["public/images/gallery", "src/assets/backgrounds"]) {
+  for (const file of await readdir(folder)) {
+    if (file.endsWith(".webp")) sources[file.slice(0, -5)] = folder + "/" + file;
+  }
 }
 
 for (const [slug, src] of Object.entries(sources)) {

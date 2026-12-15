@@ -17,11 +17,11 @@ Le site fonctionne avec les valeurs par défaut. Les variables publiques faculta
 
 ```sh
 pnpm check
-pnpm exec playwright install chromium
+pnpm exec playwright install chromium webkit
 pnpm test:e2e
 ```
 
-Les tests compilent le site puis lancent Playwright sur Chromium aux formats ordinateur et mobile. Pour examiner le résultat manuellement, lancer `pnpm build` puis `pnpm preview`.
+Les tests compilent le site puis lancent Playwright sur Chromium aux formats ordinateur et mobile, ainsi que sur WebKit avec un profil iPhone 13. Pour examiner le résultat manuellement, lancer `pnpm build` puis `pnpm preview`.
 
 ## Images
 

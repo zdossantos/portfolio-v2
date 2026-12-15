@@ -6,7 +6,7 @@ interface Props {
   project?: Project;
 }
 const { project: p } = Astro.props;
-const base = Astro.site?.href ?? siteEnv.siteUrl + "/";
+const base = Astro.site!.href;
 const url = new URL(Astro.url.pathname, base).href;
 const title = p
   ? p.title + " – " + p.category + " | " + meta.author
