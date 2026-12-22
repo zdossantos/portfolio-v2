@@ -1,8 +1,10 @@
 # Zacharie Dos Santos – Développeur freelance à Dijon
 
-Développeur full stack freelance à Dijon, je crée des applications web et mobiles avec Laravel, Vue.js et React. Découvrez mes projets et contactez-moi.
+Développeur web freelance à Dijon, je crée des applications métier avec Laravel et Vue.js et des applications mobiles pour iOS et Android. Parlons de votre projet.
 
 zacharie21000@gmail.com
+
+[Développeur Laravel freelance à Dijon](https://www.zdossantos.fr/developpeur-laravel-freelance/) — Je développe des applications web sur mesure avec Laravel et Vue.js à Dijon et à distance. Découvrez mes réalisations et comment cadrer votre projet.
 
 ## Projets
 
