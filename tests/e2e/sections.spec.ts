@@ -83,11 +83,12 @@ test.describe("Projets – affichage des cartes", () => {
           () => document.documentElement.scrollWidth <= innerWidth
         )
       ).toBe(true);
-      expect(
-        await page.evaluate(() =>
-          Array.from(document.images).every((i) => i.naturalWidth > 0)
-        )
-      ).toBe(true);
+      await expect(page.locator(".case-study h2")).toBeVisible();
+      await expect(page.locator('.case-study a[href="#freelance"]')).toBeVisible();
+      await page.locator(".next-project img").scrollIntoViewIfNeeded();
+      await expect.poll(() => page.evaluate(() =>
+        Array.from(document.images).every(i => i.naturalWidth > 0)
+      )).toBe(true);
       const description = await page.locator('meta[name="description"]').getAttribute("content");
       expect(description).toContain(await page.locator("h1").innerText());
       await expect(page.locator('meta[property="og:description"]')).toHaveAttribute("content", description!);

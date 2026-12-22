@@ -1,0 +1,52 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { laravel } from "../config/site";
+---
+
+<BaseLayout>
+  <article class="detail service">
+    <a href="/">Accueil</a>
+    <h1>{laravel.name}</h1>
+    <p class="lead">
+      Votre équipe suit ses commandes dans un tableur et confirme chaque changement par e-mail ?
+      Je développe des applications web sur mesure pour que chacun retrouve les bonnes informations
+      et sache quelle action mener.
+    </p>
+    <a class="action" href="#freelance">Discuter de mon application</a>
+    <section>
+      <h2>De la demande à la livraison</h2>
+      <div>
+        <p>Pour un outil de suivi, je commence par une commande réelle.
+          Qui peut la modifier ? Quand faut-il prévenir le client ? Que se passe-t-il en cas d’annulation ?</p>
+        <p>Ces réponses déterminent les règles que Laravel vérifie sur le serveur.
+          Avec Vue.js, chaque personne voit les informations et les actions utiles à son rôle.
+          Si plusieurs équipes interviennent au même moment, on peut actualiser le suivi en temps réel.</p>
+        <p>Pour voir le parcours côté boutique, découvrez <a href="/projets/mahasiah/">Mahasiah, un exemple de gestion de stock réalisé avec Symfony et Stripe</a>.</p>
+      </div>
+    </section>
+    <section>
+      <h2>Deux réalisations avec Laravel</h2>
+      <div>
+        <h3><a href="/projets/plummo/">Plummo · synchroniser plusieurs écrans</a></h3>
+        <p>Quand la manche change, tout le monde avance ensemble. Le téléviseur montre le plateau,
+          chaque téléphone conserve ses propres commandes. Le même besoin se présente lorsqu’un
+          tableau de suivi et plusieurs postes de travail partagent un état commun.</p>
+        <h3><a href="/projets/life-game/">Life Game · reprendre une simulation</a></h3>
+        <p>Vue.js affiche une grille qui évolue à chaque étape. Laravel conserve les simulations
+          pour que le joueur puisse retrouver son travail et le rejouer.</p>
+      </div>
+    </section>
+    <section>
+      <h2>Quel budget prévoir ?</h2>
+      <div>
+        <p>Un écran de suivi partagé et un outil relié au stock, à la facturation et au paiement
+          nécessitent des travaux différents. Le nombre de rôles, la reprise des données et les
+          intégrations influencent le devis.</p>
+        <p>Pour un premier échange à Dijon ou à distance, décrivez une tâche répétitive,
+          les outils que vous utilisez et le résultat attendu. Nous pourrons définir ensemble
+          ce qui doit fonctionner dès la première version.</p>
+        <a href="#freelance">Présenter mon besoin →</a>
+      </div>
+    </section>
+  </article>
+</BaseLayout>

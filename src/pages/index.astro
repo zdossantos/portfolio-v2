@@ -1,4 +1,5 @@
 ---
+import { laravel } from "../config/site";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Skills from "../components/Skills.astro";
 import ProjectPhoto from "../components/ProjectPhoto.astro";
@@ -22,8 +23,10 @@ const wash = (slug: string) => readFileSync(`public/images/optimized/${slug}-was
       <span class="surname">Dos Santos</span>
     </h1>
     <p class="role">
-      Développeur full stack <a href="#freelance">freelance</a> à Dijon
+      Développeur web et mobile freelance à Dijon
     </p>
+    <p class="offer">Je crée des <a href={laravel.path}>applications métier avec Laravel et Vue.js</a> et des applications mobiles utilisables hors ligne.</p>
+    <a class="action" href="#freelance">Décrire mon projet</a>
   </section>
   <section id="projects">
     <div class="headline">
