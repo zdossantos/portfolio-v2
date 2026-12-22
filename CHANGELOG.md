@@ -1,5 +1,12 @@
 # portfolio-v2
 
+## [2.3.0](https://github.com/zdossantos/portfolio-v2/compare/v2.2.0...v2.3.0) (2026-12-22)
+
+
+### Features
+
+* présenter les prestations Laravel et mesurer les contacts du portfolio ([#77](https://github.com/zdossantos/portfolio-v2/issues/77)) ([706008d](https://github.com/zdossantos/portfolio-v2/commit/706008d2275d8d022b02360e04a07c684fbdc924))
+
 ## [2.2.0](https://github.com/zdossantos/portfolio-v2/compare/v2.1.1...v2.2.0) (2026-12-15)
 
 
