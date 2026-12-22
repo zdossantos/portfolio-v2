@@ -1,17 +1,19 @@
 ---
-import { siteEnv, siteMetadata as meta } from "../config/site";
+import { laravel, siteEnv, siteMetadata as meta } from "../config/site";
 import { projects, type Project } from "../config/projects";
-import GoogleAnalytics from "./GoogleAnalytics.astro";
+
 interface Props {
   project?: Project;
 }
 const { project: p } = Astro.props;
 const base = Astro.site!.href;
 const url = new URL(Astro.url.pathname, base).href;
-const title = p
+const home = Astro.url.pathname === "/";
+const service = Astro.url.pathname === laravel.path;
+const title = service ? laravel.name + " | " + meta.author : p
   ? p.title + " – " + p.category + " | " + meta.author
   : meta.defaultTitle;
-const description = p?.metaDescription ?? meta.defaultDescription;
+const description = service ? laravel.description : p?.metaDescription ?? meta.defaultDescription;
 const image = new URL(p ? `/images/social/${p.slug}.jpg` : "/images/share.jpg", base).href;
 const imageAlt = p ? `${p.title} — ${p.category} par ${meta.author}` : `${meta.author}, développeur freelance à Dijon`;
 const websiteId = base + "#website";
@@ -31,7 +33,17 @@ const author = {
     addressCountry: "FR",
   },
 };
-const content = p
+const content = service
+  ? {
+      "@type": "Service",
+      "@id": url + "#service",
+      name: laravel.name,
+      serviceType: "Développement d’applications web sur mesure",
+      provider: { "@id": author["@id"] },
+      description,
+      url,
+    }
+  : p
   ? {
       "@type": "CreativeWork",
       "@id": url + "#project",
@@ -75,27 +87,27 @@ const schema = {
       publisher: { "@id": author["@id"] },
     },
     {
-      "@type": p ? "WebPage" : "CollectionPage",
+      "@type": !home ? "WebPage" : "CollectionPage",
       "@id": pageId,
       name: title,
       url,
       description,
       inLanguage: "fr",
       isPartOf: { "@id": websiteId },
-      about: { "@id": p ? content["@id"] : author["@id"] },
+      about: { "@id": !home ? content["@id"] : author["@id"] },
       mainEntity: { "@id": content["@id"] },
       primaryImageOfPage: { "@type": "ImageObject", url: image, width: 1200, height: 630 },
-      ...(p ? { breadcrumb: { "@id": url + "#breadcrumbs" } } : {}),
+      ...(!home ? { breadcrumb: { "@id": url + "#breadcrumbs" } } : {}),
     },
     content,
-    ...(p
+    ...(!home
       ? [
           {
             "@type": "BreadcrumbList",
             "@id": url + "#breadcrumbs",
             itemListElement: [
               { "@type": "ListItem", position: 1, name: "Accueil", item: base },
-              { "@type": "ListItem", position: 2, name: p.title, item: url },
+              { "@type": "ListItem", position: 2, name: p?.title ?? laravel.name, item: url },
             ],
           },
         ]
@@ -114,10 +126,10 @@ const schema = {
   content={siteEnv.googleSiteVerification}
 />
 <link rel="canonical" href={url} />
-{!p && (
+{home && (
   <link rel="preload" as="image" fetchpriority="high" href="/images/optimized/phantom-sm.webp" media="(max-width: 740px)" />
 )}
-{!p && (
+{home && (
   <link rel="preload" as="image" fetchpriority="high" href="/images/optimized/phantom.webp" media="(width > 740px)" />
 )}
 <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png" />
@@ -149,4 +161,3 @@ const schema = {
   type="application/ld+json"
   set:html={JSON.stringify(schema).replaceAll("<", "\\u003c")}
 />
-<GoogleAnalytics />

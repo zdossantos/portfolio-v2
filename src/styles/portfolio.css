@@ -1549,3 +1549,72 @@ footer > a[href^="mailto"]:hover {
     font-size: 13px;
   }
 }
+
+.hero .offer {
+  max-width: 52ch;
+  margin: 10px auto 20px;
+  color: var(--color-ink-2);
+  text-wrap: balance;
+}
+.offer a, .service section a, .case-study a {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+.hero .action, .service .action {
+  border-radius: 40px;
+  border: 0;
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+.hero .action:hover, .service .action:hover {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+.service {
+  max-width: 1100px;
+  margin: auto;
+}
+.service h1 {
+  margin: .65em 0 .4em;
+}
+.service .lead {
+  max-width: 58ch;
+  font-size: var(--text-lead);
+  margin-bottom: var(--space-lg);
+}
+.service section, .case-study {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: var(--gap-columns);
+  border-top: var(--line);
+  padding-top: clamp(24px, 4vw, 56px);
+  margin-top: clamp(40px, 6vw, 80px);
+}
+.case-study {
+  margin: 0 0 var(--space-2xl);
+}
+.case-study h2, .service h2 {
+  font-size: var(--text-display-s);
+}
+.service section div, .case-study div {
+  display: grid;
+  gap: var(--space-md);
+  justify-items: start;
+  align-content: start;
+  font-size: var(--text-lead);
+}
+.service p, .case-study p {
+  color: var(--color-ink-2);
+}
+#analytics {
+  margin: 20px auto 0;
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+#analytics label {
+  cursor: pointer;
+}
+@media (max-width: 740px) {
+  .hero .offer { font-size: var(--text-sm); }
+  .service section, .case-study { grid-template-columns: 1fr; }
+}

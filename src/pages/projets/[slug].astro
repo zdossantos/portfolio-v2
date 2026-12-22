@@ -1,4 +1,5 @@
 ---
+import { laravel } from "../../config/site";
 import Viewer from "../../components/Viewer.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ProjectPhoto from "../../components/ProjectPhoto.astro";
@@ -49,6 +50,14 @@ const next = projects[(index + 1) % projects.length];
         )}
       </Viewer>
     </div>
+    <section class="case-study">
+      <h2>{p.useCase[0]}</h2>
+      <div>
+        <p>{p.useCase[1]}</p>
+        {p.examples.Laravel && <a href={laravel.path}>Développement sur mesure avec Laravel</a>}
+        <a href="#freelance">Discuter d’un projet similaire →</a>
+      </div>
+    </section>
     <a class="next-project" href={"/projets/" + next.slug + "/"}>
       <div>
         <span>Projet suivant</span>

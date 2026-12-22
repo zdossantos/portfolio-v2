@@ -1,25 +1,68 @@
 ---
-import { siteEnv } from "../config/site";
+import { siteEnv, siteMetadata } from "../config/site";
 
 const GA_ID = siteEnv.googleAnalyticsId;
+const { malt, linkedin } = siteMetadata.socialLinks;
 ---
 
 {GA_ID && (
-  <>
-    <script
-      async
-      src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
-    />
-
-    <script is:inline define:vars={{ GA_ID }}>
-      window.dataLayer = window.dataLayer || [];
-
-      function gtag() {
-        window.dataLayer.push(arguments);
+  <div id="analytics" hidden>
+    <label>
+      <input type="checkbox" autocomplete="off" />
+      Autoriser Google Analytics à mesurer mes visites et clics de contact avec des cookies
+    </label>
+    <script is:inline define:vars={{ GA_ID, malt, linkedin }}>
+      if (["https://www.zdossantos.fr", "https://zdossantos.fr"].includes(location.origin)) {
+        const panel = document.getElementById("analytics");
+        const input = panel.querySelector("input");
+        panel.hidden = false;
+        let loaded = false;
+        function gtag() {
+          window.dataLayer.push(arguments);
+        }
+        function applyChoice() {
+          window["ga-disable-" + GA_ID] = !input.checked;
+          if (!input.checked || loaded) return;
+          loaded = true;
+          window.dataLayer = window.dataLayer || [];
+          gtag("js", new Date());
+          gtag("config", GA_ID, { allow_google_signals: false, allow_ad_personalization_signals: false });
+          const script = document.createElement("script");
+          script.async = true;
+          script.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(GA_ID);
+          document.head.append(script);
+          document.addEventListener("click", event => {
+            if (!input.checked) return;
+            const link = event.target.closest("a");
+            if (!link) return;
+            const channel = link.protocol === "mailto:" ? "email" :
+              link.href === malt ? "malt" : link.href === linkedin ? "linkedin" : null;
+            if (channel) gtag("event", "click_" + channel, {
+              placement: link.closest("footer") ? "footer" : "dock",
+            });
+          });
+        }
+        function restoreChoice() {
+          try {
+            input.checked = localStorage.getItem("analytics") === "yes";
+          } catch { input.checked = false; }
+          applyChoice();
+        }
+        input.addEventListener("change", () => {
+          try {
+            if (input.checked) localStorage.setItem("analytics", "yes");
+            else localStorage.removeItem("analytics");
+          } catch { /* The choice applies to this page only. */ }
+          applyChoice();
+        });
+        window.addEventListener("storage", event => {
+          if (!event.key || event.key === "analytics") restoreChoice();
+        });
+        window.addEventListener("pageshow", event => {
+          if (event.persisted) restoreChoice();
+        });
+        restoreChoice();
       }
-
-      gtag("js", new Date());
-      gtag("config", GA_ID);
     </script>
-  </>
+  </div>
 )}

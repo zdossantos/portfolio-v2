@@ -46,7 +46,7 @@ jobs:
 
       - run: pnpm build
         env:
-          PUBLIC_GA_ID: ${{ inputs.revision && vars.PUBLIC_GA_ID || '' }}
+          PUBLIC_GA_ID: ${{ !inputs.revision && 'G-TESTONLY' || vars.PUBLIC_GA_ID }}
       - uses: actions/upload-artifact@v7
         with:
           name: site

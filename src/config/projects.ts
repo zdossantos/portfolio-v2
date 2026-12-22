@@ -8,6 +8,7 @@ export interface Project {
   description: string;
   metaDescription: string;
   detail: string;
+  useCase: [heading: string, explanation: string];
   githubUrl?: string;
   siteUrl?: string;
   image: string;
@@ -45,6 +46,10 @@ export const projects: Project[] = [
       "Plummo transforme la télé en plateau de jeu et les téléphones en manettes. Découvrez comment Laravel et Vue.js synchronisent les parties en temps réel.",
     description:
       "Un jeu de soirée où la télé sert de plateau et chaque téléphone devient une manette.",
+    useCase: [
+      "Une manche, plusieurs points de vue",
+      "J’ai séparé le plateau commun des commandes individuelles. Laravel pilote le changement de manche, WebSocket le transmet aux écrans connectés et Vue.js adapte les commandes au joueur. Pour observer cette différence, ouvrez un salon sur un grand écran et rejoignez-le depuis un téléphone.",
+    ],
     detail:
       "Un joueur crée le salon. Les autres rejoignent la partie sans compte, choisissent leur personnage et jouent depuis leur téléphone. Le défi technique consiste à synchroniser les changements de manche tout en gardant les consignes individuelles sur le bon écran.",
     githubUrl: github + "plummo",
@@ -68,6 +73,10 @@ export const projects: Project[] = [
       "Parcoria permet de suivre ses attractions et son budget même hors ligne. Découvrez le carnet de visite pour iOS et Android développé avec Kotlin Multiplatform.",
     description:
       "Un carnet de visite pour retrouver ses attractions, suivre son budget et comparer ses sorties dans les parcs de loisirs.",
+    useCase: [
+      "Un budget consultable sans réseau",
+      "Pendant une visite, on peut noter une dépense et consulter le total même quand la connexion disparaît. J’ai regroupé les calculs dans une base Kotlin commune. Une même règle de calcul sert ainsi aux écrans SwiftUI sur iPhone et Jetpack Compose sur Android.",
+    ],
     detail:
       "Dans un parc, le réseau peut disparaître en pleine journée. Le carnet fonctionne donc hors ligne et sans compte. Les écrans sont natifs sur iOS et Android, avec une logique commune en Kotlin pour les visites, les pass et les dépenses.",
   },
@@ -87,6 +96,10 @@ export const projects: Project[] = [
       "DLP Friends réunit les passionnés de Disneyland Paris. Découvrez comment Laravel et Vue.js gèrent les profils et les conversations après un intérêt réciproque.",
     description:
       "Une application de rencontres amicales entre adultes qui partagent la passion de Disneyland Paris.",
+    useCase: [
+      "Qui peut ouvrir une conversation ?",
+      "Un premier intérêt ne suffit pas pour envoyer un message. J’ai confié la vérification de la réciprocité à Laravel. Une fois la discussion ouverte, Vue.js affiche les messages et une connexion WebSocket transmet les nouveaux échanges.",
+    ],
     detail:
       "Chaque membre compose un profil autour de ses centres d’intérêt. Deux personnes peuvent discuter une fois leur intérêt réciproque. Le blocage et le signalement aident chacun à garder la maîtrise de ses échanges.",
     githubUrl: github + "dlp-friends",
@@ -109,6 +122,10 @@ export const projects: Project[] = [
       "Guide WAKFU accompagne les joueurs de quête en quête. Découvrez comment React et TanStack Router permettent de retrouver sa progression à chaque étape.",
     description:
       "Un carnet d’aventure qui accompagne les joueurs de WAKFU pas à pas dans les trois premiers épisodes du guide.",
+    useCase: [
+      "Retrouver la bonne étape",
+      "J’ai organisé chaque quête en étapes avec un objectif et une action. TypeScript décrit ces éléments, React affiche la progression et TanStack Router permet de passer d’une étape à la suivante sans parcourir tout le guide.",
+    ],
     detail:
       "Le parcours suit la progression de Nozadah. Les explications de MethodWakfu interviennent au moment de la quête concernée. Le contenu est organisé par étape pour relier chaque déplacement à la prochaine action.",
   },
@@ -125,6 +142,10 @@ export const projects: Project[] = [
       "Lecture rapide affiche un PDF mot par mot à la cadence choisie. Découvrez comment PDF.js extrait le texte et comment Vue.js pilote le défilement.",
     description:
       "Un lecteur de PDF qui affiche les mots les uns après les autres au même endroit sur l’écran.",
+    useCase: [
+      "Régler le rythme de lecture",
+      "J’ai séparé l’extraction du texte, assurée par PDF.js, de la lecture dans Vue.js. Le lecteur peut ainsi choisir la cadence d’affichage des mots indépendamment du découpage du document en pages.",
+    ],
     detail:
       "Le lecteur garde les yeux sur un point fixe. Pour produire ce défilement, l’application extrait le texte du document puis le transforme en une séquence de mots.",
     githubUrl: github + "LectureRapide",
@@ -143,6 +164,10 @@ export const projects: Project[] = [
       "Mahasiah associe une boutique en ligne à une gestion de stock sous Symfony. Découvrez le parcours de commande et le paiement par carte avec Stripe.",
     description:
       "Une boutique en ligne avec paiement par carte et un espace de gestion des stocks.",
+    useCase: [
+      "De la commande au suivi du stock",
+      "J’ai intégré Stripe au parcours d’achat pour le règlement par carte. Dans l’espace de gestion, Symfony réunit les commandes et les quantités disponibles. Le gestionnaire peut ainsi consulter les commandes reçues puis vérifier les stocks depuis la même interface.",
+    ],
     detail:
       "La boutique relie deux parcours. Le client règle ses achats avec Stripe, tandis que le gestionnaire suit les quantités disponibles depuis l’administration Symfony.",
     githubUrl: github + "Mahasiah",
@@ -160,6 +185,10 @@ export const projects: Project[] = [
       "Dofus Wanted permet aux joueurs de signaler un personnage recherché. Les signalements apparaissent en temps réel grâce à Vue.js et WebSocket.",
     description:
       "Un outil collaboratif pour signaler aux autres joueurs de Dofus l’apparition des personnages recherchés.",
+    useCase: [
+      "Prévenir les joueurs au bon moment",
+      "J’ai utilisé WebSocket pour transmettre une apparition dès son signalement. Vue.js met à jour la liste sur les écrans connectés. Pour voir le parcours complet, comparez la saisie d’un signalement et sa réception sur un autre écran.",
+    ],
     detail:
       "Une apparition peut être de courte durée. Une connexion WebSocket permet de diffuser le signalement aux joueurs déjà connectés sans attendre qu’ils actualisent la page.",
     githubUrl: github + "dofus-wanted",
@@ -178,6 +207,10 @@ export const projects: Project[] = [
       "Life Game permet de simuler le Jeu de la vie de Conway. Découvrez comment Vue.js anime la grille et comment Laravel sauvegarde les parties.",
     description:
       "Une version interactive du Jeu de la vie de Conway pour observer, sauvegarder et rejouer des simulations.",
+    useCase: [
+      "Rejouer une configuration",
+      "J’ai séparé l’affichage des générations dans Vue.js de la conservation des simulations dans Laravel. Le joueur peut essayer une configuration, la sauvegarder et la retrouver sans redessiner les cellules une à une.",
+    ],
     detail:
       "À chaque génération, les cellules évoluent en fonction de leurs voisines. L’interface montre la grille en mouvement et la sauvegarde côté serveur permet de retrouver une partie.",
     githubUrl: github + "life-game",
@@ -198,6 +231,10 @@ export const projects: Project[] = [
       "Portfolio v2 de Zacharie Dos Santos. Découvrez comment Astro génère les pages des projets et comment TypeScript gère la galerie tactile et le clavier.",
     description:
       "Le site que vous parcourez, avec une galerie interactive et une page dédiée à chaque réalisation.",
+    useCase: [
+      "Consulter la galerie sans JavaScript",
+      "J’ai gardé un lien HTML vers chacune des neuf réalisations. Le carrousel ajoute ensuite les gestes et la navigation au clavier. Un test Playwright vérifie que les projets restent accessibles quand les scripts sont désactivés.",
+    ],
     detail:
       "Astro génère le contenu en HTML pendant la compilation. Le catalogue alimente aussi les liens internes et les données structurées. Les projets restent consultables lorsque JavaScript est désactivé.",
     githubUrl: github + "portfolio-v2",

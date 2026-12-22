@@ -1,5 +1,5 @@
 import { projects } from "../config/projects";
-import { siteMetadata as meta } from "../config/site";
+import { laravel, siteMetadata as meta } from "../config/site";
 import type { APIRoute } from "astro";
 export const GET: APIRoute = ({ site }) =>
   new Response(
@@ -7,6 +7,7 @@ export const GET: APIRoute = ({ site }) =>
       "# " + meta.defaultTitle,
       meta.defaultDescription,
       meta.email,
+      `[${laravel.name}](${new URL(laravel.path, site)}) — ${laravel.description}`,
       "## Projets",
       ...projects.map(
         (p) =>
